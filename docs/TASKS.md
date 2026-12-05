@@ -1,8 +1,8 @@
-# SkillDonation — tableau des tâches
+# Skillora — tableau des tâches
 
 Objectif : MVP fonctionnel et démontrable (hackathon 32 h, solo).
 Statuts : TODO / DOING / BLOCKED / VERIFIED. VERIFIED exige une preuve réelle (commande, navigateur, BDD).
-Référence métier : `docs/PRODUCT.md` (le PRD « PRODUCT_REQUIREMENTS.md » cité dans le prompt maître). Le fichier `CLAUDE_DESIGN_PROMPT.md` n'existe pas : la direction artistique appliquée est celle du prompt maître (dark noir/rouge).
+Référence métier : `docs/PRODUCT.md` (le PRD « PRODUCT_REQUIREMENTS.md » cité dans le prompt maître). Direction artistique : mode clair par défaut (papier blanc cassé, encre noire, accent rouge), décidé après le test en ligne du 2026-12-05.
 
 ## Bloquants
 | ID | Bloquant | Action requise |
@@ -15,7 +15,7 @@ Référence métier : `docs/PRODUCT.md` (le PRD « PRODUCT_REQUIREMENTS.md » ci
 |---|---|---|---|---|
 | T01 | Audit repo, typecheck, lint | VERIFIED | `tsc` et `eslint` à 0 erreur | `npm run typecheck`, `npm run lint` |
 | T02 | Route Better Auth `/api/auth/[...all]` | VERIFIED | inscription et connexion par l'UI | |
-| T03 | Design system dark noir/rouge (tokens, boutons, champs, statuts, cartes) | DOING (codé, rendu non inspecté) | contrastes AA calculés, rayon 4 px | |
+| T03 | Design system clair, accent rouge (tokens, boutons, champs, statuts, cartes) | VERIFIED (captures 1440/390, 0 débordement) | contrastes AA calculés, rayon 4 px | |
 | T04 | Schéma : prestations, demandes, abonnements, notifications, recommandations | VERIFIED (migrations 0000 et 0001 appliquées sur Neon) | migration générée et appliquée | |
 | T05 | Connexion Neon + migrations | VERIFIED | `select 1` puis `db:migrate` OK | |
 | T06 | Inscription / connexion par rôle, redirection `/espace` | TODO | AC01, AC02 | |
@@ -42,10 +42,11 @@ Projets multi-besoins, messagerie, recherche avancée, opportunités entreprise,
 Paiements réels, programmes sponsorisés, i18n complète, vérification documentaire, multi-membres.
 
 ## Décisions et hypothèses
-- D1 : le nom produit vient du prompt maître, **SkillDonation**, et reste centralisé dans `src/lib/brand.ts`. Le dossier du dépôt garde le nom `skillora`.
+- D1 : nom produit **Skillora** (comme le dépôt), centralisé dans `src/lib/brand.ts`. Les emails de démo gardent le domaine `demo.skilldonation.test` déjà présent en base.
 - D2 : Prettier n'est pas ajouté. ESLint suffit et un reformatage global brouillerait les diffs.
 - D3 : pas de shadcn/ui. Les composants maison en CSS restent légers et accessibles. Les icônes viennent de Lucide.
 - D4 : un seul champ `name` (nom affiché). Prénom et nom séparés sont reportés en P1.
 - D5 : email transactionnel absent, donc vérification d'email et réinitialisation de mot de passe désactivées. C'est indiqué dans l'UI.
 - D6 : vérification des organisations simulée (`DEMO_AUTO_VERIFY=true`) et signalée comme telle.
+- D8 : hors connexion, Missions / Prestations / Associations / Talents sont des pages de présentation (3 associations en aperçu) qui invitent à s'inscrire. L'annuaire des talents est réservé aux entreprises Connect/Impact ; les fiches talent restent lisibles par les associations (examen des candidatures). Photos Unsplash, crédits dans `public/images/CREDITS.md`.
 - D7 : financement et abonnements simulés, marqués `is_simulated`, et la mention « Financement simulé — mode démonstration » est affichée.

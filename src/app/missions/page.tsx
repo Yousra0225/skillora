@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 import { CATEGORIES, CAUSES, LOCATION_MODES, CATEGORY_SLUGS, CAUSE_SLUGS, LOCATION_SLUGS, SKILLS } from "@/lib/taxonomy";
-import { listPublicMissions } from "@/server/queries";
+import { listPublicMissions, missionCountsByKind } from "@/server/queries";
+import { getCurrentUser } from "@/lib/session";
+import { Gate } from "@/components/gate";
 import { MissionCard } from "@/components/mission-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -25,6 +27,25 @@ const filtersSchema = z.object({
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
 export default async function MissionsPage({ searchParams }: PageProps<"/missions">) {
+  const me = await getCurrentUser();
+  if (!me) {
+    const c = await missionCountsByKind();
+    return (
+      <Gate
+        index="Missions"
+        title="Des besoins concrets, publiés par des associations"
+        intro="Les associations publient des missions précises : un livrable, une charge estimée, une échéance. Inscrivez-vous pour parcourir le catalogue, candidater ou financer."
+        points={[
+          `${c.donation} dons de compétences ouverts aux candidatures`,
+          `${c.toFund} missions rémunérées en recherche de financement`,
+          `${c.funded} missions financées à 100 %, candidatures ouvertes`,
+        ]}
+        image="/images/benevoles.jpg"
+        imageAlt="Bénévoles d’une association en action"
+        next="/missions"
+      />
+    );
+  }
   const sp = await searchParams;
   const f = filtersSchema.parse({
     q: one(sp.q),

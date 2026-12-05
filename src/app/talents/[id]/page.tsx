@@ -9,6 +9,7 @@ import { companySeesRecommendations, isPremiumPro } from "@/lib/plans";
 import { CATEGORIES, CAUSES, LEVELS, skillLabel } from "@/lib/taxonomy";
 import { getProfessionalProfile, getPublicPortfolio, listApprovedRecommendations } from "@/server/queries";
 import { currentPlan } from "@/server/shared";
+import { Gate } from "@/components/gate";
 import { Initials } from "@/components/talent-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Status } from "@/components/ui/status";
@@ -33,6 +34,16 @@ export default async function TalentPage({ params }: PageProps<"/talents/[id]">)
     currentPlan(db, { id, role: "professional" }),
     me ? currentPlan(db, me) : Promise.resolve(null),
   ]);
+  // Access: the professional, associations (to review candidates), paying companies.
+  const allowed = isSelf || me?.role === "association" || (me?.role === "company" && viewerPlan && companySeesRecommendations(viewerPlan.id));
+  if (!allowed) {
+    return (
+      <Gate index="Profil de talent" title="Profil réservé" reason={!me ? "signup" : me.role === "company" ? "plan" : "role"}
+        intro="Les profils détaillés et portfolios sont consultables par les associations (pour leurs candidatures) et par les entreprises abonnées Connect ou Impact."
+        points={["Portfolio d’impact vérifié", "Compétences et disponibilité", "Recommandations approuvées"]}
+        image="/images/talents.jpg" imageAlt="Groupe de jeunes professionnels réunis autour d’un ordinateur" next={`/talents/${id}`} />
+    );
+  }
   // REV-01: detailed recommendations are a Premium presentation feature; paying companies only.
   const premium = isPremiumPro(proPlan.id);
   const viewerAllowed = !me || me.role !== "company" || (viewerPlan && companySeesRecommendations(viewerPlan.id));

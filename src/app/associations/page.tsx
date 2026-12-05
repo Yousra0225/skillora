@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CAUSES } from "@/lib/taxonomy";
 import { listAssociations } from "@/server/queries";
+import { getCurrentUser } from "@/lib/session";
+import { Gate } from "@/components/gate";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { VerificationStatus } from "@/components/ui/status";
@@ -9,6 +11,32 @@ import { VerificationStatus } from "@/components/ui/status";
 export const metadata: Metadata = { title: "Associations" };
 
 export default async function AssociationsPage() {
+  if (!(await getCurrentUser())) {
+    const preview = await listAssociations(3);
+    return (
+      <Gate
+        index="Associations"
+        title="Des associations qui avancent avec vos compétences"
+        intro="Éducation, santé, environnement, inclusion… Les associations inscrites publient leurs besoins et valident chaque réalisation."
+        points={["Profils, causes et besoins ouverts", "Réalisations validées et financeurs", "Accès complet après inscription"]}
+        image="/images/benevoles.jpg"
+        imageAlt="Bénévoles d’une association en action"
+        next="/associations"
+      >
+        <h2 className="eyebrow mb-4">Aperçu — {preview.length} associations</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {preview.map((a) => (
+            <li key={a.id} className="panel p-5">
+              <p className="font-semibold">{a.name}</p>
+              <p className="mt-1 text-sm text-fg-2">{a.causes.map((c) => CAUSES[c as keyof typeof CAUSES] ?? c).join(" · ")}{a.city ? ` — ${a.city}` : ""}</p>
+              <p className="mt-3 line-clamp-2 text-sm">{a.description}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-fg-2">Inscrivez-vous pour découvrir toutes les associations et leurs missions.</p>
+      </Gate>
+    );
+  }
   const list = await listAssociations(100);
   return (
     <div className="container-x py-10">

@@ -11,6 +11,8 @@ import {
   listCompanyFundings,
   listOrganizationPublicMissions,
 } from "@/server/queries";
+import { getCurrentUser } from "@/lib/session";
+import { Gate } from "@/components/gate";
 import { MissionCard } from "@/components/mission-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { VerificationStatus } from "@/components/ui/status";
@@ -24,6 +26,19 @@ export async function generateMetadata({ params }: PageProps<"/organisations/[id
 export default async function OrganizationPage({ params }: PageProps<"/organisations/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  if (!(await getCurrentUser())) {
+    return (
+      <Gate
+        index="Organisation"
+        title="Connectez-vous pour voir ce profil"
+        intro="Les profils des associations et des entreprises, leurs missions et leurs financements sont réservés aux membres."
+        points={["Missions et réalisations", "Financeurs et engagements", "Inscription gratuite"]}
+        image="/images/entreprise.jpg"
+        imageAlt="Équipe au travail"
+        next={`/organisations/${id}`}
+      />
+    );
+  }
   const org = await getPublicOrganization(id);
   if (!org) notFound();
   const isAsso = org.type === "association";

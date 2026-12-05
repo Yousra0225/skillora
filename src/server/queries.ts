@@ -652,3 +652,21 @@ export async function funderStats(userId: string) {
     .from(sql`(select 1) as one`);
   return row;
 }
+
+/** Public teaser numbers (no content): published missions per derived kind. */
+export async function missionCountsByKind() {
+  const [row] = await db
+    .select({
+      donation: sql<number>`count(*) filter (where ${missions.type} = 'skill_donation')`.mapWith(Number),
+      toFund: sql<number>`count(*) filter (where ${missions.type} = 'paid' and ${missions.fundingStatus} = 'seeking')`.mapWith(Number),
+      funded: sql<number>`count(*) filter (where ${missions.type} = 'paid' and ${missions.fundingStatus} = 'secured')`.mapWith(Number),
+    })
+    .from(missions)
+    .where(eq(missions.lifecycle, "published"));
+  return row;
+}
+
+export async function countPublishedOffers() {
+  const [{ n }] = await db.select({ n: count() }).from(serviceOffers).where(eq(serviceOffers.status, "published"));
+  return n;
+}

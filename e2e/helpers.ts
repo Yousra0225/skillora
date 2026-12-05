@@ -6,6 +6,7 @@ export const ACCOUNTS = {
   pro: "pro@demo.skilldonation.test",
   pro2: "pro2@demo.skilldonation.test",
   company: "entreprise@demo.skilldonation.test",
+  companyConnect: "entreprise1@demo.skilldonation.test",
 };
 
 export async function login(page: Page, email: string) {

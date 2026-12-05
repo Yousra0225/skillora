@@ -13,7 +13,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/inscripti
     <div className="container-x grid gap-10 py-12 md:grid-cols-[1fr_1.4fr] md:py-20">
       <div>
         <p className="eyebrow">Inscription</p>
-        <h1 className="mt-3 text-4xl sm:text-5xl">Rejoindre SkillDonation</h1>
+        <h1 className="mt-3 text-4xl sm:text-5xl">Rejoindre Skillora</h1>
         <p className="mt-4 max-w-sm text-fg-2">
           Le type de compte est choisi une fois pour toutes. Déjà inscrit·e ?{" "}
           <Link href="/connexion" className="link">Se connecter</Link>.

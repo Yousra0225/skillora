@@ -15,7 +15,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/connexion
         <p className="eyebrow">Accès</p>
         <h1 className="mt-3 text-4xl sm:text-5xl">Connexion</h1>
         <p className="mt-4 max-w-sm text-fg-2">
-          Pas encore de compte ? <Link href="/inscription" className="link">Rejoindre SkillDonation</Link>.
+          Pas encore de compte ? <Link href="/inscription" className="link">Rejoindre Skillora</Link>.
         </p>
         <p className="notice mt-8 max-w-sm">
           Comptes de démonstration : voir <code className="num">docs/DEMO.md</code>. Ils sont fictifs.

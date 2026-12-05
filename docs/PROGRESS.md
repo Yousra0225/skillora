@@ -30,3 +30,11 @@ Reste : pages espace candidatures, prestations (liste et création), demandes, c
 - Corrections issues des tests : annonces `role="status"` quand une action remplace un formulaire par un état, débordement mobile de l'espace connecté (`min-w-0`). Plus aucun débordement de 320 à 1440 px.
 - Problème ouvert : les E2E écrivent dans la base de démo (missions « [E2E] » visibles). Il faut une branche Neon de test ou un nettoyage.
 - Pas encore fait : déploiement Vercel, audit axe et lecteur d'écran, rate limiting applicatif (hors Better Auth), README.
+
+## 2026-12-05 (retours après test en ligne)
+- Déploiement Vercel corrigé (`vercel.json` framework nextjs) ; test en ligne validé par l'utilisatrice.
+- Mode clair par défaut, renommage en **Skillora** (emails de démo inchangés en base).
+- Accueil : hero, registre, trois acteurs (photos), trois états de mission, rubriques verrouillées, tarifs, CTA. Plus aucune mission ni talent listés.
+- Rubriques publiques remplacées par des présentations hors connexion ; annuaire talents réservé aux plans Connect/Impact.
+- Animations : apparition au défilement, zoom lent des photos ; respect de `prefers-reduced-motion`, contenu visible sans JS.
+- Vérifs : typecheck 0, lint 0 erreur, unitaires 11/11, E2E 8/8 (nouveau G — accès), `next build` OK.

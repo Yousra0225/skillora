@@ -6,6 +6,7 @@ import { getCurrentUser, getOwnOrganization } from "@/lib/session";
 import { isUuid } from "@/lib/ids";
 import { CATEGORIES, CAUSES, LOCATION_MODES, skillLabel } from "@/lib/taxonomy";
 import { getOfferDetail, getPendingRequest } from "@/server/queries";
+import { Gate } from "@/components/gate";
 import { RequestForm } from "@/components/forms/request-form";
 import { Initials } from "@/components/talent-card";
 import { OfferStatus } from "@/components/ui/status";
@@ -19,6 +20,19 @@ export async function generateMetadata({ params }: PageProps<"/prestations/[id]"
 export default async function OfferPage({ params }: PageProps<"/prestations/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  if (!(await getCurrentUser())) {
+    return (
+      <Gate
+        index="Prestation offerte"
+        title="Connectez-vous pour voir cette prestation"
+        intro="Le détail des prestations et la demande sont réservés aux membres. Les associations les demandent gratuitement."
+        points={["Livrables, délai et créneaux disponibles", "Demande directe au professionnel", "Collaboration suivie jusqu’à la validation"]}
+        image="/images/binome.jpg"
+        imageAlt="Deux professionnels travaillant ensemble"
+        next={`/prestations/${id}`}
+      />
+    );
+  }
   const [row, me] = await Promise.all([getOfferDetail(id), getCurrentUser()]);
   if (!row) notFound();
   const { offer: o, profile, professionalName, reserved } = row;

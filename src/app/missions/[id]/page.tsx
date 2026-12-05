@@ -11,6 +11,7 @@ import { getApplicationOf, getMissionDetail, getPublicFunders } from "@/server/q
 import { currentPlan } from "@/server/shared";
 import { db } from "@/db";
 import { withdrawApplicationAction } from "@/app/actions/missions";
+import { Gate } from "@/components/gate";
 import { ApplyForm, FundForm } from "@/components/forms/mission-actions";
 import { ActionButton } from "@/components/forms/action-button";
 import { FundingGauge } from "@/components/funding-gauge";
@@ -26,6 +27,19 @@ export async function generateMetadata({ params }: PageProps<"/missions/[id]">):
 export default async function MissionPage({ params }: PageProps<"/missions/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  if (!(await getCurrentUser())) {
+    return (
+      <Gate
+        index="Mission"
+        title="Connectez-vous pour voir cette mission"
+        intro="Le détail des missions (contexte, livrables, financement, candidature) est réservé aux membres de Skillora. L’inscription est gratuite."
+        points={["Candidater en tant que professionnel", "Financer en tant qu’entreprise ou particulier", "Suivre l’avancement jusqu’à la validation"]}
+        image="/images/benevoles.jpg"
+        imageAlt="Bénévoles d’une association en action"
+        next={`/missions/${id}`}
+      />
+    );
+  }
   const [row, me] = await Promise.all([getMissionDetail(id), getCurrentUser()]);
   if (!row) notFound();
   const { mission: m, association: a, fundedCents } = row;

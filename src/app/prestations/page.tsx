@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 import { CATEGORIES, CAUSES, CATEGORY_SLUGS, CAUSE_SLUGS } from "@/lib/taxonomy";
-import { listPublicOffers } from "@/server/queries";
+import { countPublishedOffers, listPublicOffers } from "@/server/queries";
+import { getCurrentUser } from "@/lib/session";
+import { Gate } from "@/components/gate";
 import { OfferCard } from "@/components/offer-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -19,6 +21,20 @@ const schema = z.object({
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
 export default async function OffersPage({ searchParams }: PageProps<"/prestations">) {
+  if (!(await getCurrentUser())) {
+    const n = await countPublishedOffers();
+    return (
+      <Gate
+        index="Prestations offertes"
+        title="Des professionnels offrent leurs compétences"
+        intro="Comme sur une marketplace de services, chaque prestation est définie : livrables, délai, créneaux disponibles. Une différence : elles sont toutes à 0 €, réservées aux associations."
+        points={[`${n} prestations actives en ce moment`, "Les associations vérifiées envoient une demande en deux minutes", "Le professionnel accepte selon ses créneaux : la collaboration démarre"]}
+        image="/images/binome.jpg"
+        imageAlt="Deux professionnels travaillant ensemble"
+        next="/prestations"
+      />
+    );
+  }
   const sp = await searchParams;
   const f = schema.parse({ q: one(sp.q), category: one(sp.category), cause: one(sp.cause), page: one(sp.page) ?? 1 });
   const { rows, total, pages } = await listPublicOffers(f);
