@@ -1,0 +1,5 @@
+# Evidence-based verification
+Prioritize the primary journey over broad superficial coverage. Define acceptance tests before implementation. Use unit tests for important pure logic, integration tests for data/auth boundaries, and Playwright or equivalent for core browser flows.
+Test happy path, invalid input, empty state, network/API failure, repeated submissions, persistence after refresh, unauthorized and cross-user access when applicable. Check mobile, keyboard and accessibility. Verify the deployed URL independently of localhost.
+Run repository-defined lint, typecheck, tests and production build; record exact commands and actual outcomes. Inspect browser console and server errors. Never delete assertions, skip failing tests silently, fake outputs or treat build success as proof of functionality. If a tool is unavailable, state what remains unverified and perform a manual alternative.
+Release blocker: broken P0, exposed secret, authorization bypass, failed build or inaccessible core task. Record other known limitations and prioritize fixes.

@@ -1,0 +1,3 @@
+# Responsive acceptance criteria
+Use mobile-first fluid layouts, intrinsic sizing, grid/flex, sensible max widths and content-driven breakpoints. Avoid fixed dimensions that clip text; allow wrapping and min-width:0 where needed. Keep primary actions reachable; adapt navigation and complex tables rather than shrinking desktop UI.
+Test 320, 375, 390, 768, 1024 and 1440 CSS px plus landscape where relevant. Check long labels, empty/full content, keyboard opening, safe areas, zoom, dialogs, sticky elements and touch interactions. No unintended horizontal scroll, overlap or clipped controls. Avoid hover-only actions. Reserve image dimensions and loading space. Inspect actual browser screenshots and execute the core flow on narrow and wide viewports.

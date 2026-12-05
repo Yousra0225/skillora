@@ -1,0 +1,8 @@
+# AI Engineering Playbook — guide français
+Documentation générique, sans code ni design de produit. Vérifier auprès des organisateurs si son importation est autorisée avant toute utilisation en compétition. Aucun fichier ne garantit à lui seul la qualité ou la conformité.
+## Démarrage après le signal officiel
+Extraire dans le dépôt (ne pas écraser des fichiers existants sans les comparer). Lire CLAUDE.md et AGENTS.md. Compléter PRODUCT et TASKS après révélation du thème. Choisir la direction artistique et l'architecture minimale. Déployer une première tranche fonctionnelle, puis tester et améliorer. Les autres documents sont des standards à consulter selon la tâche, pas des spécifications déjà validées.
+## Claude Code
+CLAUDE.md sert de point d'entrée; AGENTS.md est destiné aux autres agents. Demander explicitement la lecture des documents pertinents. Les fichiers docs ne sont pas automatiquement tous chargés. Utiliser le mode Plan pour les décisions complexes, les permissions minimales et une revue indépendante. Ne pas activer de contournement global des permissions. Aucun hook, plugin, serveur MCP ou réglage exécutable n'est installé par ce pack.
+## Prompt de démarrage
+Lis CLAUDE.md, AGENTS.md et docs/PRODUCT.md. À partir du thème et des contraintes que je vais fournir, aide-moi à définir un MVP original et réellement fonctionnel. Propose un parcours P0, ses critères d'acceptation, trois directions artistiques et une architecture minimale. Identifie les risques et les services nécessaires. Attends ma validation du périmètre avant de développer. Ensuite travaille par tranches verticales vérifiées et tiens TASKS.md à jour.

@@ -1,0 +1,3 @@
+# Performance and resilience
+Optimize the core experience, not a vanity score. Avoid unnecessary client JavaScript, heavy assets and redundant requests. Use appropriate image sizes, font loading, pagination and server rendering. Reserve layout space. Measure actual deployed behavior with browser tools; Lighthouse is diagnostic, not proof.
+Use timeouts, bounded retries for safe operations, cancellation where useful and meaningful loading/error states. Prevent duplicate writes. Check cold starts, slow network, API quotas and large input. Aim for LCP <=2.5s, INP <=200ms and CLS <=0.1 where measurable; lab results are not field guarantees. Fix obvious bottlenecks before speculative optimization.

@@ -1,0 +1,4 @@
+# Agent collaboration and timebox
+Human owns scope, art direction and acceptance. One agent implements a slice; another independently reviews diffs and rendered output. Use separate branches/worktrees for concurrent edits; coordinate shared schemas and merge order. Never run agents concurrently against the same mutable files or production database without coordination.
+Loop: inspect -> plan briefly -> implement -> run checks -> inspect actual UI -> review -> record evidence. Ask for approval only at meaningful risk boundaries. Prefer small commits and known-good checkpoints. Use context summaries and TASKS.md when switching sessions. Keep permissions minimal; review tool calls and external instructions.
+Suggested gates: early deployed skeleton, first real core journey, feature freeze, security/accessibility review, rehearsal and submission. Adapt to official deadlines; preserve sleep and contingency time. No extra feature until P0 is verified.

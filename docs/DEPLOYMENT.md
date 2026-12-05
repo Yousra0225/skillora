@@ -1,0 +1,3 @@
+# Deployment checklist
+After kickoff create the repo, configure compatible Node/package manager versions, lockfile, ignore rules and names-only env example. Configure Vercel and Neon only if needed. Verify quotas, billing and environment separation; subscriptions to coding assistants do not imply API credits.
+Deploy a minimal working slice early. Configure server-only secrets in the hosting environment, apply reviewed migrations to the intended database, and verify logs without exposing sensitive data. Test deployed URL in a fresh session. Record commit and deployment URL. Maintain a known-good rollback target; database changes may require separate recovery. Before submission run build and critical tests, verify links and access, and follow official freeze rules.
