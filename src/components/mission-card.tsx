@@ -12,8 +12,8 @@ export function MissionCard({ m, headingLevel = 3 }: { m: CatalogMission; headin
     <article className="card flex h-full flex-col p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <KindStatus type={m.type} fundingStatus={m.fundingStatus} />
-        {m.lifecycle === "assigned" ? <Status tone="blue">Pourvue</Status> : null}
-        {m.lifecycle === "completed" ? <Status tone="neutral">Terminée</Status> : null}
+        {m.lifecycle === "assigned" ? <Status tone="blue">Filled</Status> : null}
+        {m.lifecycle === "completed" ? <Status tone="neutral">Completed</Status> : null}
       </div>
       <H className="mt-4 text-lg leading-snug">
         <Link href={`/missions/${m.id}`} className="after:absolute after:inset-0 hover:underline underline-offset-4 decoration-accent">
@@ -23,15 +23,15 @@ export function MissionCard({ m, headingLevel = 3 }: { m: CatalogMission; headin
       <p className="mt-1 text-sm text-fg-2">{m.associationName}</p>
       <p className="mt-3 line-clamp-3 text-[0.94rem] text-fg/90">{m.summary}</p>
       <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-fg-2">
-        <dt className="sr-only">Catégorie</dt>
+        <dt className="sr-only">Category</dt>
         <dd className="w-full text-fg">{CATEGORIES[m.category as keyof typeof CATEGORIES] ?? m.category}</dd>
         <dt className="sr-only">Cause</dt>
         <dd>{CAUSES[m.cause as keyof typeof CAUSES] ?? m.cause}</dd>
-        <dt className="sr-only">Charge</dt>
+        <dt className="sr-only">Workload</dt>
         <dd className="num inline-flex items-center gap-1">
           <Clock size={13} aria-hidden="true" /> {m.estimatedHours} h
         </dd>
-        <dt className="sr-only">Modalité</dt>
+        <dt className="sr-only">Work mode</dt>
         <dd className="inline-flex items-center gap-1">
           <MapPin size={13} aria-hidden="true" /> {location}
           {m.city ? ` · ${m.city}` : ""}

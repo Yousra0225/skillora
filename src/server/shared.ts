@@ -29,10 +29,10 @@ export async function notify(
 
 export async function ownOrganization(tx: DbOrTx, actor: CurrentUser, type: "association" | "company") {
   if (actor.role !== type) {
-    throw new DomainError("FORBIDDEN", type === "association" ? "Action réservée aux associations." : "Action réservée aux entreprises.");
+    throw new DomainError("FORBIDDEN", type === "association" ? "Only non-profits can do this." : "Only companies can do this.");
   }
   const [org] = await tx.select().from(organizations).where(eq(organizations.ownerId, actor.id)).limit(1);
-  if (!org) throw new DomainError("FORBIDDEN", "Aucune organisation liée à ce compte.");
+  if (!org) throw new DomainError("FORBIDDEN", "No organization is linked to this account.");
   return org;
 }
 

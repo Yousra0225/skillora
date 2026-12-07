@@ -15,13 +15,13 @@ export function RequestForm({ offerId }: { offerId: string }) {
       <Field
         as="textarea"
         name="message"
-        label="Votre besoin et son contexte"
-        hint="Ce que vous attendez, pour qui, avec quels éléments disponibles (30 caractères minimum)."
+        label="Your need and its context"
+        hint="What you expect, for whom, and what materials are available (at least 30 characters)."
         required
         errors={state.fieldErrors?.message}
       />
-      <Field name="desiredDate" label="Date souhaitée" type="date" errors={state.fieldErrors?.desiredDate} />
-      <SubmitButton pendingLabel="Envoi…">Demander cette prestation</SubmitButton>
+      <Field name="desiredDate" label="Desired date" type="date" errors={state.fieldErrors?.desiredDate} />
+      <SubmitButton pendingLabel="Sending…">Request this service</SubmitButton>
     </form>
   );
 }

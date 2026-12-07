@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 /** Typographic logo: a solid red square marks the gift of a skill. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`inline-flex items-center gap-2 no-underline ${className}`} aria-label={`${BRAND.name}, accueil`}>
+    <Link href="/" className={`inline-flex items-center gap-2 no-underline ${className}`} aria-label={`${BRAND.name}, home`}>
       <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-[3px] bg-primary font-mono text-[0.7rem] font-bold text-white">
         SK
       </span>

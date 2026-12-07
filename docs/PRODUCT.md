@@ -1,210 +1,212 @@
 # Skillora — Product Requirements Document
-Version 1.0 • Spécification de référence • MVP hackathon et vision cible
+Version 1.0 • Reference specification • Hackathon MVP and target vision
 
-## 1. Vision et principes
-**Le talent crée de l’impact. L’impact révèle le talent.** Skillora est une marketplace internationale de prestations professionnelles solidaires : les associations obtiennent des compétences, les professionnels offrent des prestations courtes et construisent une expérience vérifiable, les entreprises et particuliers financent des missions rémunérées. Le produit n'est ni un portail de bénévolat généraliste ni une plateforme de mise à disposition de salariés. La différenciation recherchée combine catalogue de services façon Fiverr, besoins associatifs, financement ciblé et portfolio d’impact vérifié. Cette différenciation et la volonté de payer restent à valider commercialement.
+> This document describes the **target product**. It does not claim that every feature is implemented: see `docs/TASKS.md` and the README for what the MVP actually ships.
 
-### Objectifs
-- Association : réduire les obstacles financiers à la réalisation de projets et obtenir des livrables utilisables.
-- Professionnel, notamment junior : contribuer librement, acquérir une expérience réelle, développer son portfolio et accéder à des missions rémunérées.
-- Entreprise : financer des résultats concrets, documenter son engagement, découvrir des talents consentants et recruter.
-- Particulier : soutenir un besoin précis sans obligation de créer un profil professionnel complet.
-- Plateforme : revenus récurrents B2B et professionnels, frais de coordination transparents et programmes sponsorisés ultérieurs.
+## 1. Vision and principles
+**Talent creates impact. Impact reveals talent.** Skillora is an international marketplace for donated professional services: non-profits get access to skills, professionals offer short services and build verifiable experience, and companies and individuals fund paid missions. The product is neither a general volunteering portal nor a staff-secondment platform. The intended differentiation combines a Fiverr-style service catalogue, non-profit needs, targeted funding and a verified impact portfolio. This differentiation and willingness to pay still need commercial validation.
 
-### Périmètre et priorités
-P0 = indispensable pour la démonstration ; P1 = après P0 si temps disponible ; P2 = production/évolution. Aucun bouton inactif présenté comme fonctionnel. Les fonctionnalités non réalisées sont masquées ou explicitement annoncées. P0 : authentification, trois rôles, profils, catalogue, publication des besoins et services, candidatures/demandes, sélection, collaboration, livraison, validation, portfolio, financement et abonnement simulés mais persistants, permissions serveur, déploiement. P1 : projets multi-besoins, notifications enrichies, messagerie, recherche avancée, opportunités entreprise, exports. P2 : paiements réels, programmes sponsorisés, internationalisation complète, vérification documentaire avancée, gestion multi-membres. Hors périmètre : mécénat de salariés, intercontrat, matériel, bénévolat généraliste, IA obligatoire.
+### Goals
+- Non-profit: reduce the financial barriers to delivering projects and obtain usable deliverables.
+- Professional, especially junior: contribute freely, gain real experience, grow a portfolio and access paid missions.
+- Company: fund concrete results, document its commitment, discover consenting talent and recruit.
+- Individual: support a specific need without having to build a full professional profile.
+- Platform: recurring B2B and professional revenue, transparent coordination fees and, later, sponsored programmes.
 
-## 2. Identité, comptes et autorisations
-### AUTH-01 — Compte commun (P0)
-Champs : identifiant UUID, prénom, nom, email normalisé unique, mot de passe géré par bibliothèque d’authentification (jamais stocké en clair), rôle principal PROFESSIONAL/ASSOCIATION/COMPANY, langue, fuseau horaire, pays, avatar facultatif, date de création, date de mise à jour, état email vérifié, état actif/suspendu/supprimé, version des CGU et date d’acceptation, préférences de notification. Téléphone facultatif privé ; aucune date de naissance ni adresse personnelle obligatoire. Un utilisateur individuel peut donner financièrement sans compléter ses compétences. Le rôle est choisi à l’inscription et ne peut pas être modifié via un champ client arbitraire. Les organisations sont des entités séparées de leurs représentants. MVP : un administrateur par organisation ; cible : membres et invitations. Administrateur plateforme distinct, non sélectionnable à l’inscription.
+### Scope and priorities
+P0 = essential for the demo; P1 = after P0 if time allows; P2 = production/evolution. No inactive button is presented as functional. Unbuilt features are hidden or explicitly labelled. P0: authentication, three roles, profiles, catalogue, publishing needs and services, applications/requests, selection, collaboration, delivery, approval, portfolio, simulated but persistent funding and subscriptions, server-side permissions, deployment. P1: multi-need projects, richer notifications, messaging, advanced search, company opportunities, exports. P2: real payments, sponsored programmes, full internationalisation, advanced document verification, multi-member management. Out of scope: employee secondment, bench time, equipment, general volunteering, mandatory AI.
 
-Inscription : validation des champs, consentement CGU distinct des communications marketing, email de vérification, onboarding adapté au rôle, redirection vers dashboard. Connexion, déconnexion, récupération du mot de passe avec jeton expirant à usage unique, invalidation des sessions après changement sensible, modification de profil, changement d’email avec nouvelle vérification, export et suppression du compte. Erreurs de connexion génériques pour limiter l’énumération des comptes. Limiter les tentatives. Si email transactionnel indisponible en démo, documenter le mode local et ne pas prétendre qu’il est envoyé. Les comptes seed sont fictifs.
+## 2. Identity, accounts and permissions
+### AUTH-01 — Shared account (P0)
+Fields: UUID, first name, last name, unique normalised email, password managed by an authentication library (never stored in plain text), main role PROFESSIONAL/ASSOCIATION/COMPANY, language, time zone, country, optional avatar, creation date, update date, email-verified flag, active/suspended/deleted state, accepted terms version and date, notification preferences. Optional private phone number; no mandatory date of birth or home address. An individual can donate money without filling in their skills. The role is chosen at sign-up and cannot be changed through an arbitrary client field. Organizations are entities separate from their representatives. MVP: one administrator per organization; target: members and invitations. A separate platform administrator, never selectable at sign-up.
 
-### PROF-01 — Profil professionnel (P0)
-Prénom/nom publics selon préférence, titre professionnel, bio (1000 caractères), catégorie métier principale, catégories secondaires selon plan, compétences structurées, niveau junior/intermédiaire/senior autodéclaré, langues et niveaux, pays/ville facultative, disponibilité (heures/semaine, dates), remote/hybride/présentiel, causes préférées, liens portfolio/GitHub/LinkedIn facultatifs, expérience et formation facultatives, visibilité du profil et consentement au contact recruteur. Email et téléphone privés. Le profil incomplet peut naviguer et financer ; publication et candidature nécessitent email vérifié, titre, catégorie et compétences pertinentes. Ne pas confondre catégorie métier et cause sociale. Proposition configurable : Free 1 catégorie métier, Premium 3 ; Free 10 compétences, Premium 30 ; causes préférées jusqu’à 5 pour tous. Un développeur peut sélectionner frontend/backend dans sa catégorie sans acheter un abonnement. Les catégories structurent les offres, sans interdire arbitrairement une candidature pertinente hors catégorie. Au downgrade, demander de choisir la catégorie active ; conserver les historiques et missions existantes.
+Sign-up: field validation, consent to the terms separate from marketing communications, verification email, role-specific onboarding, redirect to the dashboard. Sign-in, sign-out, password recovery with a single-use expiring token, session invalidation after sensitive changes, profile editing, email change with re-verification, account export and deletion. Generic sign-in errors to limit account enumeration. Rate-limit attempts. If transactional email is unavailable in the demo, document the local mode and do not pretend emails are sent. Seed accounts are fictional.
 
-### ORG-01 — Association (P0)
-Représentant : champs communs, fonction et autorité déclarée. Organisation : nom officiel, nom public, description, logo, pays, ville, adresse administrative privée si nécessaire, site, email de contact, téléphone facultatif, identifiant légal adapté au pays (RNA/SIREN si applicable), causes, bénéficiaires décrits sans données identifiantes, zone d’intervention, taille facultative, statut de vérification pending/verified/rejected, documents privés en production. Profil public : mission, causes, besoins, projets, résultats, partenaires autorisés. Publication soumise à vérification (administrateur ou associations seed vérifiées). Rejet motivé et possibilité de correction. Ne pas présenter une vérification fictive comme contrôle légal réel.
+### PROF-01 — Professional profile (P0)
+Public first/last name according to preference, professional title, bio (1000 characters), main professional category, secondary categories depending on plan, structured skills, self-declared level junior/intermediate/senior, languages and levels, optional country/city, availability (hours/week, dates), remote/hybrid/on-site, preferred causes, optional portfolio/GitHub/LinkedIn links, optional experience and education, profile visibility and consent to recruiter contact. Email and phone stay private. An incomplete profile can browse and fund; publishing and applying require a verified email, a title, a category and relevant skills. Do not confuse professional category and social cause. Configurable proposal: Free 1 professional category, Premium 3; Free 10 skills, Premium 30; up to 5 preferred causes for everyone. A developer can select frontend/backend within their category without buying a subscription. Categories structure the offers without arbitrarily forbidding a relevant application outside the category. On downgrade, ask the user to choose the active category; keep history and existing missions.
 
-### ORG-02 — Entreprise (P0)
-Représentant : champs communs, poste. Organisation : raison sociale, nom commercial, secteur, taille facultative, pays, ville, identifiant légal si applicable, site, logo, description, causes soutenues, email professionnel, contact facturation privé, statut de vérification. Profil public : engagements, financements confirmés, résultats, partenaires consentants. Financement autorisé après contrôles adaptés ; recrutement et contact soumis au plan et au consentement du talent. Pas de mise à disposition de salariés.
+### ORG-01 — Non-profit (P0)
+Representative: shared fields, role and declared authority. Organization: official name, public name, description, logo, country, city, private administrative address if needed, website, contact email, optional phone, country-specific legal identifier (e.g. RNA/SIREN in France), causes, beneficiaries described without identifying data, area of operation, optional size, verification status pending/verified/rejected, private documents in production. Public profile: mission, causes, needs, projects, results, authorised partners. Publishing requires verification (by an administrator, or seeded verified non-profits). Rejections are justified and can be corrected. Never present a fictional verification as a real legal check.
 
-### RBAC-01 — Matrice d’accès
-Visiteur : lire les pages publiques, consulter les projets à financer et contribuer via parcours invité en cible (P0 compte requis si nécessaire). Professionnel : gérer son profil/services/candidatures, livrer ses propres collaborations, financer. Association : gérer uniquement ses besoins/projets, recevoir des services, sélectionner, valider. Entreprise : financer, consulter les profils publics, fonctionnalités commerciales selon plan. Admin : modérer/vérifier/suspendre avec journal d’audit. Les contrôles de propriété, rôle, plan, état et consentement sont effectués sur chaque opération serveur, y compris accès direct par URL/API. Refuser par défaut ; aucune confiance dans les identifiants ou prix transmis par le client.
+### ORG-02 — Company (P0)
+Representative: shared fields, job title. Organization: legal name, trading name, industry, optional size, country, city, legal identifier if applicable, website, logo, description, supported causes, business email, private billing contact, verification status. Public profile: commitments, confirmed funding, results, consenting partners. Funding allowed after appropriate checks; recruiting and contact depend on the plan and on the talent's consent. No staff secondment.
 
-## 3. Taxonomies et catalogue public
+### RBAC-01 — Access matrix
+Visitor: read public pages, browse projects to fund and, in the target product, contribute via a guest flow (P0: account required if needed). Professional: manage their profile/services/applications, deliver their own collaborations, fund. Non-profit: manage only its own needs/projects, receive services, select, approve. Company: fund, view public profiles, commercial features depending on plan. Admin: moderate/verify/suspend with an audit log. Ownership, role, plan, state and consent checks run on every server operation, including direct URL/API access. Deny by default; never trust identifiers or prices sent by the client.
+
+## 3. Taxonomies and public catalogue
 ### CAT-01 (P0)
-Catégories métier initiales : développement web/mobile, design graphique/UX, communication/marketing, rédaction/traduction, data/IT, gestion/administration, finance/comptabilité, formation, autres (modéré). Compétences rattachées à une catégorie ; tags contrôlés, synonymes ultérieurs. Causes : éducation, santé, handicap/accessibilité, environnement, précarité, inclusion, culture, solidarité internationale, autres. Les métiers réglementés nécessitent des contrôles spécifiques avant ouverture en production.
+Initial professional categories: web/mobile development, graphic design/UX, communication/marketing, writing/translation, data/IT, management/administration, finance/accounting, training, other (moderated). Skills belong to a category; controlled tags, synonyms later. Causes: education, health, disability/accessibility, environment, poverty, inclusion, culture, international solidarity, other. Regulated professions require specific checks before opening in production.
 
 ### CAT-02 (P0)
-Navigation publique : accueil, missions, prestations offertes, talents, associations, tarifs, connexion/inscription. Un seul catalogue de missions et une seule URL canonique par mission. Filtres : catégorie, compétence, cause, pays, remote, durée, type, statut, recherche texte ; tri récent/pertinence ; pagination serveur, états vide/chargement/erreur, filtres réinitialisables et URL partageable. Cartes : titre, association, catégorie, durée, localisation, statut, rémunération ou budget prévisionnel, progression de collecte si applicable. Détail : description, objectif, livrables, compétences, dates, modalités, association, état, actions autorisées. Les informations de collecte sont publiques pour permettre les dons ; la vue carrière anticipée, les filtres dédiés et alertes de futures missions sont Premium. Ne pas prétendre cacher une page publique aux utilisateurs gratuits. Aucun accès anticipé aux candidatures.
+Public navigation: home, missions, donated services, talents, non-profits, pricing, sign-in/sign-up. A single mission catalogue and a single canonical URL per mission. Filters: category, skill, cause, country, remote, duration, type, status, text search; sort by recent/relevance; server-side pagination, empty/loading/error states, resettable filters and shareable URL. Cards: title, non-profit, category, duration, location, status, compensation or planned budget, fundraising progress where relevant. Detail page: description, goal, deliverables, skills, dates, logistics, non-profit, status, allowed actions. Fundraising information is public so that people can donate; the early career view, dedicated filters and alerts about upcoming missions are Premium. Do not pretend to hide a public page from free users. No early access to applications.
 
-## 4. Prestations offertes par les professionnels
-### SVC-01 — Création (P0)
-Champs : titre 5–100 caractères, catégorie autorisée par plan, compétences, description 50–5000 caractères, livrables explicites, exclusions, prérequis, durée estimée en heures/jours, délai de livraison, nombre de créneaux disponibles, fréquence facultative, modalités géographiques, causes préférées, valeur indicative facultative non fiscale, image facultative. Prix obligatoire zéro. Brouillon/publié/en pause/archivé ; aperçu avant publication. Limites initiales proposées : 3 offres actives Free, 10 Premium ; ne pas limiter les dons réalisés. Le propriétaire modifie ou archive sans altérer les conditions d’une collaboration déjà acceptée (snapshot).
+## 4. Services offered by professionals
+### SVC-01 — Creation (P0)
+Fields: title 5–100 characters, category allowed by the plan, skills, description 50–5000 characters, explicit deliverables, exclusions, prerequisites, estimated duration in hours/days, delivery time, number of available slots, optional frequency, location mode, preferred causes, optional indicative (non-tax) value, optional image. Price must be zero. Draft/published/paused/archived; preview before publishing. Proposed initial limits: 3 active offers on Free, 10 on Premium; never limit completed donations. The owner can edit or archive without altering the terms of an already accepted collaboration (snapshot).
 
-### SVC-02 — Demande d’association (P0)
-Association vérifiée consulte une offre, décrit son besoin, contexte, délai et pièces/liens facultatifs ; peut rattacher un projet en P1. Professionnel accepte/refuse avec message facultatif. États pending/accepted/declined/withdrawn/expired. Acceptation atomique réserve un créneau et crée une collaboration unique. Refus/retrait libère la demande ; annulation d’une collaboration libère le créneau selon disponibilité. Pas de double acceptation ni de demande par une organisation suspendue. Notification aux deux parties.
+### SVC-02 — Non-profit request (P0)
+A verified non-profit views an offer, describes its need, context, deadline and optional attachments/links; can attach a project in P1. The professional accepts/declines with an optional message. States pending/accepted/declined/withdrawn/expired. Atomic acceptance reserves a slot and creates a single collaboration. Declining/withdrawing releases the request; cancelling a collaboration releases the slot depending on availability. No double acceptance and no requests from a suspended organization. Both parties are notified.
 
-## 5. Missions et projets associatifs
-### MIS-01 — Publication (P0)
-Association vérifiée crée un besoin autonome ou lié à un projet. Champs : titre, résumé, contexte, cause, catégorie, compétences requises, niveau souhaité, livrables et critères de réussite, charge estimée, durée, date de début indicative, date limite de candidature, lieu/remote, nombre de postes (1 en P0), contact interne, pièces facultatives, visibilité, type gratuit ou rémunéré. Si rémunéré : budget en centimes, devise EUR en MVP, détail rémunération/frais, date limite de collecte, financement déjà acquis déclaré et vérifié si applicable. Durée et rémunération indépendantes ; gratuit généralement court, rémunéré généralement long. Aucune promesse de salaire tant que financement non sécurisé. Brouillon, aperçu, publication, modification, archivage ; modification substantielle après candidatures notifie les intéressés ; après financement verrouiller budget et conditions sauf procédure contrôlée.
+## 5. Missions and non-profit projects
+### MIS-01 — Publishing (P0)
+A verified non-profit creates a standalone need or one linked to a project. Fields: title, summary, context, cause, category, required skills, desired level, deliverables and success criteria, estimated workload, duration, indicative start date, application deadline, location/remote, number of positions (1 in P0), internal contact, optional attachments, visibility, free or paid type. If paid: budget in cents, EUR currency in the MVP, compensation/fee breakdown, fundraising deadline, funding already secured (declared and verified where applicable). Duration and compensation are independent; free missions are usually short, paid ones usually long. No salary promise until funding is secured. Draft, preview, publish, edit, archive; a substantial change after applications notifies the people concerned; after funding, lock the budget and terms except through a controlled procedure.
 
-### MIS-02 — États et transitions (P0)
-Séparer lifecycle (draft, published, assigned, in_progress, submitted, revision_requested, completed, cancelled, archived) et funding_status (not_required, seeking, secured, failed, refunded). Application ouverte si published, date valide, poste disponible, et funding_status not_required ou secured. Trois catégories visibles dérivées : don de compétences, mission à financer, mission financée. Pas de duplication lors du financement. Une mission financée déjà attribuée reste consultable mais sans candidature. Le serveur recalcule les permissions à chaque transition. Annulation motivée, audit et notifications ; remboursement réel hors MVP.
+### MIS-02 — States and transitions (P0)
+Separate lifecycle (draft, published, assigned, in_progress, submitted, revision_requested, completed, cancelled, archived) and funding_status (not_required, seeking, secured, failed, refunded). Applications are open if published, the deadline is valid, a position is available, and funding_status is not_required or secured. Three visible derived categories: skill donation, mission to fund, funded mission. No duplication when funding completes. A funded mission that is already assigned stays viewable but closed to applications. The server recomputes permissions on every transition. Justified cancellation, audit and notifications; real refunds are out of MVP scope.
 
-### PRJ-01 — Projets (P1)
-Projet = regroupement de besoins indépendants : titre, objectif, description, cause, zone, dates, bénéficiaires agrégés, association propriétaire. Création manuelle des besoins, publication individuelle, progression calculée sur besoins terminés, budget agrégé sans double comptage. Pas de collecte générale en P0 : financement affecté à une mission précise. Un programme sponsorisé multi-missions est P2.
+### PRJ-01 — Projects (P1)
+Project = a group of independent needs: title, goal, description, cause, area, dates, aggregated beneficiaries, owning non-profit. Needs are created manually and published individually, progress is computed from completed needs, budget is aggregated without double counting. No general fundraising in P0: funding is allocated to one specific mission. A multi-mission sponsored programme is P2.
 
-## 6. Candidatures et collaborations
+## 6. Applications and collaborations
 ### APP-01 (P0)
-Professionnel éligible soumet message de motivation, disponibilité, liens de réalisations facultatifs et accepte les conditions de la mission. Une candidature active par professionnel et mission (contrainte unique). États pending/accepted/rejected/withdrawn. Retrait avant sélection ; association propriétaire consulte, accepte ou refuse. Acceptation transactionnelle verrouille la mission, crée une collaboration, ferme les autres candidatures en P0 et notifie. Deux acceptations concurrentes ne peuvent pas attribuer le même poste. Aucun candidat ne peut postuler à une mission seeking même par API. Aucun classement payant automatique des candidats.
+An eligible professional submits a motivation message, availability, optional links to past work, and accepts the mission terms. One active application per professional and mission (unique constraint). States pending/accepted/rejected/withdrawn. Withdrawal before selection; the owning non-profit reviews, accepts or declines. Transactional acceptance locks the mission, creates a collaboration, closes the other applications in P0 and notifies. Two concurrent acceptances cannot fill the same position. Nobody can apply to a seeking mission, even through the API. No automatic paid ranking of applicants.
 
 ### COL-01 (P0)
-Collaboration créée depuis candidature acceptée ou demande de service acceptée ; référence aux parties, source, snapshot des livrables, délais, statut, historique. Les deux parties voient le suivi ; démarrage, commentaire, dépôt de livrable (lien HTTPS ou fichier privé), version, date, description. Association peut demander une correction motivée ou valider ; professionnel peut resoumettre. Annulation motivée avec conservation de l’historique ; signalement admin. Paiements par jalons et contrats réels P2. Pas de modification silencieuse du livrable validé.
+A collaboration is created from an accepted application or an accepted service request; it references the parties, the source, a snapshot of the deliverables, deadlines, status and history. Both parties see the tracking; start, comments, deliverable submission (HTTPS link or private file), version, date, description. The non-profit can request a justified revision or approve; the professional can resubmit. Justified cancellation that keeps the history; admin reporting. Milestone payments and real contracts are P2. No silent modification of an approved deliverable.
 
-### REV-01 — Validation et portfolio (P0)
-Validation par représentant autorisé uniquement ; transaction atomique : état completed, création unique d’une réalisation, attestation factuelle, notification. Portfolio : titre, association, dates, compétences, résumé, livrables publiables avec consentement, statut vérifié par association, heures déclarées et valeur indicative si renseignées. Ne pas qualifier une attestation de certification technique. Recommandation : brouillon généré depuis les faits (template déterministe suffisant), association peut éditer/approuver/refuser ; avis facultatif et authentique, jamais positif automatiquement. Free : preuve factuelle et historique ; Premium : recommandation détaillée, export et présentation avancée. Les avis approuvés restent stockés après downgrade ; accès selon plan et consentement. Les entreprises payantes voient les recommandations autorisées des profils Premium selon règle proposée ; aucun accès aux livrables privés. Droit de signaler/corriger un avis ; suppression contrôlée et audit. Une validation répétée ne crée pas de doublon.
+### REV-01 — Approval and portfolio (P0)
+Approval by an authorised representative only; atomic transaction: state completed, single creation of a completed-work entry, factual certificate, notification. Portfolio: title, non-profit, dates, skills, summary, publishable deliverables with consent, status verified by the non-profit, declared hours and indicative value if provided. Never call a certificate a technical certification. Recommendation: a draft generated from facts (a deterministic template is enough); the non-profit can edit/approve/decline; reviews are optional and genuine, never automatically positive. Free: factual proof and history; Premium: detailed recommendation, export and advanced presentation. Approved reviews remain stored after a downgrade; access depends on plan and consent. Paying companies see the authorised recommendations of Premium profiles according to the proposed rule; no access to private deliverables. Right to report/correct a review; controlled deletion and audit. A repeated approval never creates a duplicate.
 
-## 7. Financement
-### FIN-01 (P0 simulation, P2 réel)
-Tout utilisateur individuel ou entreprise peut financer tout ou partie d’une mission seeking ; visiteur invité en cible. Montant positif, devise identique, plafond égal au restant, récapitulatif du montant affecté et frais séparés, choix visibilité publique/anonyme pour particulier. Entreprise : reconnaissance de contribution confirmée ; partenariat officiel et logo soumis à accord mutuel. Aucun avantage fiscal garanti. En MVP bouton explicite « Simuler le financement », aucun numéro bancaire, aucune collecte réelle. Enregistrer transaction avec idempotency key, financeur, mission, montant, frais, devise, état pending/confirmed/failed/refunded, date, mode simulation. Seuls confirmed comptent ; calcul en centimes côté serveur, transaction avec verrouillage ou isolation appropriée pour empêcher dépassement et doublons. À 100 % du budget sécurisé, passage atomique à secured, ouverture des candidatures si autres conditions satisfaites, notifications. Un financement partiel ne débloque rien. Une promesse ne compte pas comme fonds sécurisés. Afficher collecte, reste, historique et échéance. Si date expirée sans objectif, fermer collecte et marquer failed ; politique de remboursement à définir avant argent réel. Aucun changement de montant après confirmation sans opération compensatrice auditée.
+## 7. Funding
+### FIN-01 (P0 simulation, P2 real)
+Any individual or company can fund all or part of a seeking mission; guest visitors in the target product. Positive amount, same currency, capped at the remaining amount, summary of the allocated amount with fees shown separately, public/anonymous visibility choice for individuals. Company: recognition of confirmed contributions; official partnership and logo require mutual agreement. No guaranteed tax benefit. In the MVP an explicit “Simulate funding” button, no bank details, no real collection. Record the transaction with an idempotency key, funder, mission, amount, fees, currency, state pending/confirmed/failed/refunded, date, simulation flag. Only confirmed funding counts; amounts are computed in cents on the server, inside a transaction with appropriate locking or isolation to prevent overshoot and duplicates. At 100% of the budget, switch atomically to secured, open applications if the other conditions are met, notify. Partial funding unlocks nothing. A pledge does not count as secured funds. Show amount raised, remaining amount, history and deadline. If the deadline passes without reaching the goal, close the fundraiser and mark it failed; a refund policy must be defined before real money. No amount change after confirmation without an audited compensating operation.
 
 ### FIN-02 — Production (P2)
-Prestataire de paiement réglementé adapté aux pays et flux ; vérifier KYC/KYB, bénéficiaires, fiscalité, contrats, statut du prestataire, frais, conservation des fonds, remboursement, chargebacks, sanctions et lutte antifraude selon obligations applicables. Ne pas détenir des fonds pour autrui sans cadre approprié. Webhooks signés et idempotents, rapprochement comptable, séparation financement/rémunération/revenu plateforme. Financement déjà acquis par association : preuve et validation avant secured. Les reçus fiscaux relèvent des organismes habilités et des conditions légales. Pas de déploiement de paiement réel avant validation juridique.
+A regulated payment provider suited to the countries and flows; check KYC/KYB, beneficiaries, tax, contracts, provider status, fees, safeguarding of funds, refunds, chargebacks, sanctions and anti-fraud according to applicable obligations. Never hold funds on behalf of others without an appropriate framework. Signed and idempotent webhooks, accounting reconciliation, separation of funding/compensation/platform revenue. Funding already secured by a non-profit: proof and validation before secured. Tax receipts are the responsibility of authorised organizations under legal conditions. No real payment deployment before legal validation.
 
-## 8. Abonnements et modèle économique
-Tarifs et quotas ci-dessous = hypothèses configurables, non validées par marché. Les associations restent gratuites. Aucun frais sur prestation offerte. Pas de priorité de candidature payante. Les fonctionnalités non implémentées ne sont pas vendues comme disponibles.
+## 8. Subscriptions and business model
+Prices and quotas below = configurable hypotheses, not market-validated. Non-profits stay free. No fee on donated services. No paid application priority. Unimplemented features are not sold as available.
 
-| Professionnel | Free | Premium 4,99 €/mois |
+| Professional | Free | Premium €4.99/month |
 |---|---|---|
-| Catégories métier | 1 | 3 |
-| Compétences | 10 | 30 |
-| Offres actives | 3 | 10 |
-| Candidatures gratuites/financées | illimitées raisonnables | idem |
-| Financement de missions | oui | oui |
-| Portfolio factuel | oui | oui |
-| Vue carrière futures missions et alertes | non | oui |
-| Recommandations détaillées/export | non | oui |
-| Statistiques et suivi avancé | non | oui (P1) |
+| Professional categories | 1 | 3 |
+| Skills | 10 | 30 |
+| Active offers | 3 | 10 |
+| Applications to free/funded missions | reasonably unlimited | same |
+| Mission funding | yes | yes |
+| Factual portfolio | yes | yes |
+| Career view of upcoming missions and alerts | no | yes |
+| Detailed recommendations/export | no | yes |
+| Advanced statistics and tracking | no | yes (P1) |
 
-| Entreprise | Discover 0 € | Connect 14,99 €/mois | Impact 39,99 €/mois |
+| Company | Discover €0 | Connect €14.99/month | Impact €39.99/month |
 |---|---|---|---|
-| Profils publics, projets, financement | oui | oui | oui |
-| Historique, reconnaissance, partenaires consentants | oui | oui | oui |
-| Recherche avancée, favoris talents | non | oui | oui |
-| Recommandations autorisées | non | oui | oui |
-| Nouveaux contacts/mois | 0 | 20 | 100 |
-| Offres d’emploi actives | 0 | 3 | 10 |
-| Gestionnaires | 1 | 2 | 5 |
-| Rapports exportables, programmes sponsorisés | non | non | oui |
-| Frais coordination proposés | 5 % | 3 % | 1 % |
+| Public profiles, projects, funding | yes | yes | yes |
+| History, recognition, consenting partners | yes | yes | yes |
+| Advanced search, favourite talents | no | yes | yes |
+| Authorised recommendations | no | yes | yes |
+| New contacts/month | 0 | 20 | 100 |
+| Active job offers | 0 | 3 | 10 |
+| Managers | 1 | 2 | 5 |
+| Exportable reports, sponsored programmes | no | no | yes |
+| Proposed coordination fee | 5% | 3% | 1% |
 
-Les contacts et offres d’emploi sont P1/P2, pas nécessaires au parcours P0. Financement illimité en nombre pour tous les plans, sous contrôles antifraude. Particulier : contribution facultative aux frais de plateforme en cible. Programmes sponsorisés sur devis P2. Les frais réels doivent couvrir coûts de paiement/support/coordination ; tarifs non garantis.
+Contacts and job offers are P1/P2 and not needed for the P0 journey. Unlimited number of fundings on every plan, subject to anti-fraud checks. Individuals: optional contribution to platform fees in the target product. Sponsored programmes on quotation in P2. Real fees must cover payment/support/coordination costs; prices are not guaranteed.
 
 ### SUB-01 (P0)
-Plans et droits centralisés, subscription avec plan, état, début/fin, renouvellement, mode simulation. Changement de plan via écran explicite de démonstration, journalisé ; production via événement de paiement vérifié, jamais par simple requête client. Downgrade : conserver données et collaborations, bloquer nouvelles créations au-delà du quota, choisir éléments actifs, aucun effacement. Quotas calculés côté serveur et résistants aux accès concurrents. Les limites de contact sont par période mensuelle définie et par nouveau talent distinct. Tests de contournement API. Pas de prélèvement réel.
+Centralised plans and entitlements, subscription with plan, state, start/end, renewal, simulation flag. Plan changes via an explicit demo screen, logged; in production via a verified payment event, never through a plain client request. Downgrade: keep data and collaborations, block new items beyond the quota, let the user choose active items, delete nothing. Quotas computed server-side and resistant to concurrent access. Contact limits are per defined monthly period and per new distinct talent. API bypass tests. No real charge.
 
-## 9. Espaces et navigation
-Professionnel : dashboard (missions actives, prestations livrées, candidatures, notifications), profil, mes prestations, explorer, candidatures, collaborations, portfolio, opportunités (P1), paramètres/plan. Association : dashboard (besoins, candidats, collaborations, financement), profil organisation, besoins, projets (P1), catalogue services, demandes, livraisons à valider, partenaires, paramètres. Entreprise : dashboard (montants confirmés, missions financées, associations distinctes, résultats), profil, explorer missions, talents, favoris/contact (P1), financements, rapports (P1), opportunités (P1), plan. Admin : vérification, modération, signalements, audit (interface minimale P0). Tous les indicateurs calculés depuis la BDD, pas de nombres décoratifs. Public : landing, catalogues, détails, profils, tarifs, aide/CGU/confidentialité, auth, 404/403.
+## 9. Dashboards and navigation
+Professional: dashboard (active missions, delivered services, applications, notifications), profile, my services, explore, applications, collaborations, portfolio, opportunities (P1), settings/plan. Non-profit: dashboard (needs, applicants, collaborations, funding), organization profile, needs, projects (P1), service catalogue, requests, deliveries to review, partners, settings. Company: dashboard (confirmed amounts, funded missions, distinct non-profits, results), profile, explore missions, talents, favourites/contact (P1), funding, reports (P1), opportunities (P1), plan. Admin: verification, moderation, reports, audit (minimal UI in P0). Every indicator is computed from the database; no decorative numbers. Public: landing page, catalogues, detail pages, profiles, pricing, help/terms/privacy, auth, 404/403.
 
 ### NOT-01 / MSG-01
-P0 notifications persistantes : candidature, acceptation/refus, demande, livraison, correction, validation, financement sécurisé, changement de plan. Lecture individuelle/toutes, lien vers objet autorisé, déduplication. P1 messagerie asynchrone par collaboration, participants uniquement, texte échappé, signalement, pagination ; pas de chat temps réel obligatoire. Préférences email et in-app distinctes, notifications transactionnelles nécessaires séparées du marketing.
+P0 persistent notifications: application, acceptance/decline, request, delivery, revision, approval, funding secured, plan change. Mark one/all as read, link to an authorised object, deduplication. P1 asynchronous messaging per collaboration, participants only, escaped text, reporting, pagination; no mandatory real-time chat. Separate email and in-app preferences; necessary transactional notifications kept separate from marketing.
 
-## 10. Architecture et données
-Proposition : Next.js App Router, TypeScript strict, React, Tailwind, composants accessibles personnalisés, Neon PostgreSQL, Drizzle ORM, Better Auth, Zod, Vercel, stockage privé compatible Blob, Playwright. Monolithe modulaire ; séparer UI, services métier, accès données, auth/policies, validation. Server Actions ou API avec contrôles identiques. Aucun secret client. Versions stables épinglées et lockfile. Environnements dev/test/production distincts, migrations versionnées, seed idempotent, .env.example sans secrets. Ne pas utiliser une base mémoire comme source de vérité.
+## 10. Architecture and data
+Proposal: Next.js App Router, strict TypeScript, React, Tailwind, custom accessible components, Neon PostgreSQL, Drizzle ORM, Better Auth, Zod, Vercel, Blob-compatible private storage, Playwright. Modular monolith; separate UI, business services, data access, auth/policies, validation. Server Actions or API with identical checks. No secrets on the client. Pinned stable versions and lockfile. Separate dev/test/production environments, versioned migrations, idempotent seed, `.env.example` without secrets. Never use an in-memory database as the source of truth.
 
-### Modèle logique (PK UUID, timestamps UTC, FK explicites)
-| Entité | Champs/relations principaux |
+### Logical model (UUID PKs, UTC timestamps, explicit FKs)
+| Entity | Main fields/relations |
 |---|---|
-| users / auth tables | identité, email unique, sessions, vérifications |
-| professional_profiles | user_id unique, titre, bio, disponibilité, visibilité |
-| organizations | type association/company, identité, vérification |
-| organization_members | org_id, user_id, rôle, unique paire |
-| categories / skills / causes | slug unique, libellé, actif, catégorie parent |
-| profile_categories / profile_skills / profile_causes | FK, unique paire |
-| service_offers | professional_id, catégorie, contenu, capacité, statut |
-| service_requests | offer_id, association_id, contenu, statut |
-| projects | association_id, objectif, dates, statut |
-| missions | association_id, project_id nullable, contenu, budget_minor, currency, lifecycle, funding_status |
-| mission_skills | mission_id, skill_id, unique paire |
-| applications | mission_id, professional_id, message, statut, unique paire |
-| collaborations | source mission/application ou service_request, parties, snapshot, statut |
-| deliverables | collaboration_id, version, lien/storage_key, auteur, statut |
-| portfolio_entries | collaboration_id unique, professional_id, faits, visibilité |
-| recommendations | collaboration_id unique, texte, approbation, visibilité |
-| fundings | mission_id, donor_user_id ou company_id, montant, frais, état, idempotency_key unique |
-| partnerships | company_id, association_id, état consentement |
-| plans / subscriptions | droits, quotas, prix, titulaire, période, état |
-| favorites / watches | user_id, cible, unique paire |
-| notifications | user_id, type, objet, read_at, clé déduplication |
-| messages (P1) | collaboration_id, sender_id, contenu, date |
-| job_opportunities (P1) | company_id, titre, contenu, état |
-| audit_events | acteur, action, cible, date, métadonnées minimisées |
+| users / auth tables | identity, unique email, sessions, verifications |
+| professional_profiles | unique user_id, title, bio, availability, visibility |
+| organizations | type association/company, identity, verification |
+| organization_members | org_id, user_id, role, unique pair |
+| categories / skills / causes | unique slug, label, active, parent category |
+| profile_categories / profile_skills / profile_causes | FKs, unique pair |
+| service_offers | professional_id, category, content, capacity, status |
+| service_requests | offer_id, association_id, content, status |
+| projects | association_id, goal, dates, status |
+| missions | association_id, nullable project_id, content, budget_minor, currency, lifecycle, funding_status |
+| mission_skills | mission_id, skill_id, unique pair |
+| applications | mission_id, professional_id, message, status, unique pair |
+| collaborations | source mission/application or service_request, parties, snapshot, status |
+| deliverables | collaboration_id, version, link/storage_key, author, status |
+| portfolio_entries | unique collaboration_id, professional_id, facts, visibility |
+| recommendations | unique collaboration_id, text, approval, visibility |
+| fundings | mission_id, donor_user_id or company_id, amount, fee, state, unique idempotency_key |
+| partnerships | company_id, association_id, consent state |
+| plans / subscriptions | entitlements, quotas, price, holder, period, state |
+| favorites / watches | user_id, target, unique pair |
+| notifications | user_id, type, object, read_at, deduplication key |
+| messages (P1) | collaboration_id, sender_id, content, date |
+| job_opportunities (P1) | company_id, title, content, state |
+| audit_events | actor, action, target, date, minimised metadata |
 
-Contraintes : montants non négatifs, devise explicite, source collaboration exclusive, un poste P0, états valides, FK et index sur recherche/ownership/statuts/dates, unicité des événements métier. Transactions pour sélection, validation, financement et quotas. Soft delete lorsque historique nécessaire ; suppression/anonymisation selon politique de conservation. Ne pas exposer les tables auth ni données privées via DTO publics. Pagination bornée (20 par défaut, max 100). Les statistiques dérivées sont calculées ou mises en cache avec invalidation.
+Constraints: non-negative amounts, explicit currency, exclusive collaboration source, one position in P0, valid states, FKs and indexes on search/ownership/statuses/dates, uniqueness of business events. Transactions for selection, approval, funding and quotas. Soft delete where history is needed; deletion/anonymisation according to the retention policy. Never expose auth tables or private data through public DTOs. Bounded pagination (20 by default, max 100). Derived statistics are computed or cached with invalidation.
 
-## 11. Exigences non fonctionnelles et standards
-Ces référentiels sont des objectifs de conception et de vérification, pas des certifications acquises : OWASP ASVS niveau 2 comme cible production, OWASP Top 10, WCAG 2.2 AA, RGPD et principes ISO/IEC 25010 de qualité logicielle. Vérifier les versions applicables et obligations locales avant production.
+## 11. Non-functional requirements and standards
+These references are design and verification targets, not certifications already obtained: OWASP ASVS level 2 as the production target, OWASP Top 10, WCAG 2.2 AA, GDPR and ISO/IEC 25010 software quality principles. Check applicable versions and local obligations before production.
 
-### SEC — Sécurité
-- Authentification par bibliothèque éprouvée, hash adaptatif sécurisé, mots de passe longs (minimum proposé 12 caractères, maximum au moins 64), autoriser gestionnaires et collage, pas de rotation arbitraire. MFA administrateur en production. Cookies HttpOnly, Secure en HTTPS, SameSite adapté ; rotation/révocation de session ; protection CSRF des mutations.
-- Autorisation serveur systématique, tests IDOR/BOLA entre comptes, séparation des données publiques/privées, aucune élévation de rôle via mass assignment. Validation Zod côté serveur, requêtes paramétrées, échappement des contenus, pas de HTML utilisateur brut. CSP, HSTS en production, protections clickjacking, referrer policy, CORS restrictif.
-- Rate limiting distribué sur auth, candidatures, financement, messages et upload ; journaliser abus sans secrets. Limiter tailles des requêtes. Fichiers : liste MIME/extensions autorisées, taille max proposée 10 Mo, contrôle signature, noms aléatoires, accès signé et expirant, analyse malware avant production, pas d’exécution. P0 peut se limiter aux liens HTTPS validés sans récupération serveur pour réduire le risque SSRF.
-- Secrets dans variables serveur, rotation si fuite, scan dépendances et secrets, mises à jour, pas de données réelles dans seed. Erreurs publiques sans stack trace, identifiant de corrélation. Audit des changements de plan, vérifications, financement, validation, suspension. Sauvegardes et restauration testées.
+### SEC — Security
+- Authentication through a proven library, secure adaptive hashing, long passwords (proposed minimum 12 characters, maximum at least 64), allow password managers and paste, no arbitrary rotation. Admin MFA in production. HttpOnly cookies, Secure over HTTPS, appropriate SameSite; session rotation/revocation; CSRF protection on mutations.
+- Systematic server-side authorization, IDOR/BOLA tests between accounts, separation of public/private data, no role escalation through mass assignment. Server-side Zod validation, parameterised queries, escaped content, no raw user HTML. CSP, HSTS in production, clickjacking protection, referrer policy, restrictive CORS.
+- Distributed rate limiting on auth, applications, funding, messages and uploads; log abuse without secrets. Limit request sizes. Files: allowlisted MIME types/extensions, proposed max size 10 MB, signature check, random names, signed expiring access, malware scanning before production, never executed. P0 may be limited to validated HTTPS links with no server-side fetching to reduce SSRF risk.
+- Secrets in server environment variables, rotation on leak, dependency and secret scanning, updates, no real data in the seed. Public errors without stack traces, with a correlation ID. Audit of plan changes, verifications, funding, approvals, suspensions. Tested backups and restores.
 
-### PRIV — Confidentialité et conformité
-Minimisation, finalités documentées, base légale adaptée à chaque traitement, consentement distinct pour marketing/visibilité/recrutement, retrait simple. Politique de confidentialité, registre de traitements, sous-traitants et transferts internationaux évalués, droits accès/rectification/export/effacement/opposition. Définir durées de conservation avant production (proposition : brouillons inactifs 12 mois, logs techniques 90 jours, obligations financières selon droit applicable). Ne jamais exposer identité des bénéficiaires vulnérables. Pas de profilage sensible ni discrimination dans recherche/recrutement. Cookies non essentiels soumis au consentement applicable. Suppression du compte révoque sessions et anonymise historique lorsque nécessaire. Données de démo clairement fictives. Procédure incident et notification réglementaire si applicable.
+### PRIV — Privacy and compliance
+Data minimisation, documented purposes, an appropriate legal basis for each processing activity, separate consent for marketing/visibility/recruiting, easy withdrawal. Privacy policy, record of processing activities, assessed processors and international transfers, rights of access/rectification/export/erasure/objection. Define retention periods before production (proposal: inactive drafts 12 months, technical logs 90 days, financial obligations according to applicable law). Never expose the identity of vulnerable beneficiaries. No sensitive profiling or discrimination in search/recruiting. Non-essential cookies subject to applicable consent. Account deletion revokes sessions and anonymises history where needed. Demo data clearly fictional. Incident procedure and regulatory notification where applicable.
 
-### A11Y — Accessibilité
-Cible WCAG 2.2 AA : navigation clavier intégrale, focus visible et non masqué, lien d’évitement, landmarks, titres hiérarchisés, labels explicites, erreurs associées aux champs, annonces aria-live pour états asynchrones, contrastes 4,5:1 texte courant et 3:1 grands textes/composants selon critères, pas de statut uniquement par couleur, alternatives textuelles, zoom 200 %, reflow à 320 CSS px, cibles tactiles au moins 24 CSS px selon exceptions (viser 44), modales avec focus maîtrisé, respect reduced-motion. Tester clavier, lecteur d’écran et axe ; aucun résultat automatisé ne suffit à certifier conformité.
+### A11Y — Accessibility
+WCAG 2.2 AA target: full keyboard navigation, visible and unobscured focus, skip link, landmarks, hierarchical headings, explicit labels, errors linked to fields, aria-live announcements for asynchronous states, contrast of 4.5:1 for body text and 3:1 for large text/components according to the criteria, no status conveyed by colour alone, text alternatives, 200% zoom, reflow at 320 CSS px, touch targets of at least 24 CSS px subject to exceptions (aim for 44), dialogs with managed focus, respect for reduced motion. Test with keyboard, screen reader and axe; no automated result is enough to certify compliance.
 
-### UX — Qualité d’interface
-Mobile-first 320–1440+ px, navigation mobile utilisable, tableaux transformés ou scroll local, aucune barre horizontale globale, formulaires en étapes si longs, sauvegarde brouillon, confirmation avant action destructive, retour visuel et protection double clic, états loading/empty/error/success, erreurs compréhensibles et possibilité de réessayer. Français initial, chaînes externalisables, dates/monnaies localisées, UTC en stockage, pas de texte métier codé dans images. Design original, sobre et chaleureux, cohérence des composants, pas de faux KPI ni faux témoignages présentés comme réels.
+### UX — Interface quality
+Mobile-first 320–1440+ px, usable mobile navigation, tables transformed or locally scrollable, no global horizontal scrollbar, multi-step forms when long, draft saving, confirmation before destructive actions, visual feedback and double-click protection, loading/empty/error/success states, understandable errors with a retry option. English UI, externalisable strings, localised dates/currencies, UTC storage, no business text baked into images. Original, sober and warm design, consistent components, no fake KPIs or fake testimonials presented as real.
 
-### PERF — Performance et capacité
-Objectifs production à mesurer : LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 au 75e percentile ; API lecture p95 ≤ 500 ms et mutation p95 ≤ 1 s hors services externes sur environnement défini. Images optimisées, lazy loading, pagination, index, éviter N+1, cache uniquement données compatibles avec confidentialité. Test initial proposé : 50 utilisateurs simultanés sur parcours principaux, sans corruption ni dépassement de financement. Documenter appareil, réseau et limites du test ; ne pas prétendre avoir atteint les objectifs sans mesures.
+### PERF — Performance and capacity
+Production targets to be measured: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at the 75th percentile; read API p95 ≤ 500 ms and mutation p95 ≤ 1 s excluding external services on a defined environment. Optimised images, lazy loading, pagination, indexes, avoid N+1 queries, cache only data compatible with privacy. Proposed initial test: 50 concurrent users on the main journeys, with no corruption or funding overshoot. Document device, network and test limits; never claim targets are met without measurements.
 
-### REL — Fiabilité et exploitation
-Transactions atomiques, idempotence, gestion des conflits, retries bornés, pas de double attribution/financement. Cible production disponibilité 99,9 % mensuelle, RPO 24 h et RTO 4 h à confirmer selon offre hébergeur ; sauvegardes automatiques et exercice de restauration. Logs structurés, métriques erreurs/latence, alertes, health check sans secrets, procédure rollback migrations et déploiement. MVP : déploiement HTTPS, smoke test après déploiement, logs et procédure de récupération documentée.
+### REL — Reliability and operations
+Atomic transactions, idempotency, conflict handling, bounded retries, no double assignment/funding. Production target: 99.9% monthly availability, RPO 24 h and RTO 4 h, to be confirmed against the hosting offer; automatic backups and restore drills. Structured logs, error/latency metrics, alerts, health check without secrets, rollback procedure for migrations and deployments. MVP: HTTPS deployment, post-deploy smoke test, logs and a documented recovery procedure.
 
-### MAINT — Maintenabilité
-TypeScript strict, lint/format, modules métier testables, noms cohérents, composants réutilisables, éviter duplication des règles d’accès. CI : installation reproductible, lint, typecheck, tests, build, migrations testées. README avec démarrage, variables, seed, comptes démo, architecture et limites. Documentation des décisions (ADR), revue des changements sensibles, aucun TODO bloquant sur P0. Dépendances minimales et licences compatibles. Séparer données de test et production.
+### MAINT — Maintainability
+Strict TypeScript, lint/format, testable business modules, consistent naming, reusable components, no duplicated access rules. CI: reproducible install, lint, typecheck, tests, build, tested migrations. README with getting started, variables, seed, demo accounts, architecture and limitations. Decision records (ADRs), review of sensitive changes, no blocking TODO on P0. Minimal dependencies and compatible licences. Keep test and production data separate.
 
-## 12. Contrats d’API et erreurs
-Interfaces indicatives (Server Actions équivalentes acceptées) : GET /missions, GET /missions/:id, POST /missions, PATCH /missions/:id, POST /missions/:id/publish, POST /missions/:id/applications, POST /applications/:id/accept|reject|withdraw, POST /offers, POST /offers/:id/requests, POST /requests/:id/accept|reject, POST /collaborations/:id/deliverables, POST /collaborations/:id/validate|request-revision, POST /recommendations/:id/approve, POST /missions/:id/fundings/simulate, POST /subscriptions/simulate, GET /me/notifications. Chaque mutation vérifie session, rôle, ownership, état, plan, schéma, puis transaction et audit si nécessaire. Réponses structurées : code stable, message localisé, fieldErrors, correlationId ; 400 validation, 401 non connecté, 403 interdit, 404 objet absent/non visible, 409 conflit métier, 429 limite, 500 erreur générique. Pagination et tri allowlist. Ne jamais renvoyer les données privées d’un autre compte.
+## 12. API contracts and errors
+Indicative interfaces (equivalent Server Actions accepted): GET /missions, GET /missions/:id, POST /missions, PATCH /missions/:id, POST /missions/:id/publish, POST /missions/:id/applications, POST /applications/:id/accept|reject|withdraw, POST /offers, POST /offers/:id/requests, POST /requests/:id/accept|reject, POST /collaborations/:id/deliverables, POST /collaborations/:id/validate|request-revision, POST /recommendations/:id/approve, POST /missions/:id/fundings/simulate, POST /subscriptions/simulate, GET /me/notifications. Every mutation checks session, role, ownership, state, plan and schema, then runs a transaction and audit where needed. Structured responses: stable code, localised message, fieldErrors, correlationId; 400 validation, 401 not signed in, 403 forbidden, 404 missing/not visible, 409 business conflict, 429 rate limited, 500 generic error. Allowlisted pagination and sorting. Never return another account's private data.
 
-## 13. Critères d’acceptation et tests
-| ID | Scénario vérifiable |
+## 13. Acceptance criteria and tests
+| ID | Verifiable scenario |
 |---|---|
-| AC01 | Inscription de chaque rôle, profil persisté, redirection adaptée, reconnexion correcte. |
-| AC02 | Email dupliqué et données invalides rejetés ; utilisateur A ne modifie pas B. |
-| AC03 | Free ne peut ajouter une deuxième catégorie ; Premium peut en ajouter trois mais pas quatre, y compris via API. |
-| AC04 | Association vérifiée publie un besoin gratuit visible dans le catalogue après actualisation. |
-| AC05 | Professionnel publie une offre ; association demande ; acceptation crée une seule collaboration et réserve capacité. |
-| AC06 | Candidature gratuite enregistrée ; association accepte ; deuxième acceptation concurrente rejetée. |
-| AC07 | Un tiers ne peut consulter un livrable privé ni valider la mission. |
-| AC08 | Dépôt, demande de correction, nouveau dépôt et validation fonctionnent ; portfolio créé une seule fois. |
-| AC09 | Recommandation non approuvée invisible ; accès Premium et consentement contrôlés serveur. |
-| AC10 | Mission seeking publique mais candidature refusée même via requête directe. |
-| AC11 | Financement partiel simulé persiste ; candidatures restent fermées. |
-| AC12 | Financement total confirmé simulé ouvre candidatures pour Free et Premium, sans nouvelle mission. |
-| AC13 | Double requête de financement idempotente ; deux financeurs concurrents ne dépassent pas objectif. |
-| AC14 | Entreprise Free finance mais ne peut utiliser contact recruteur réservé ; downgrade conserve historique. |
-| AC15 | Recherche, filtres, pagination et états vides fonctionnent avec données réelles de la BDD. |
-| AC16 | Navigation clavier, formulaires et responsive testés à 320, 390, 768, 1440 px. |
-| AC17 | Aucun secret exposé, aucun paiement réel, aucune statistique fictive hors seed identifié. |
-| AC18 | Build production, migrations sur base vierge, seed, smoke test URL déployée réussissent. |
+| AC01 | Each role can sign up, the profile is persisted, the redirect fits the role, signing back in works. |
+| AC02 | Duplicate email and invalid data are rejected; user A cannot modify user B. |
+| AC03 | Free cannot add a second category; Premium can add three but not four, including via the API. |
+| AC04 | A verified non-profit publishes a free need that is visible in the catalogue after a refresh. |
+| AC05 | A professional publishes an offer; a non-profit requests it; acceptance creates a single collaboration and reserves capacity. |
+| AC06 | A free application is recorded; the non-profit accepts; a second concurrent acceptance is rejected. |
+| AC07 | A third party cannot view a private deliverable or approve the mission. |
+| AC08 | Submission, revision request, resubmission and approval work; the portfolio entry is created only once. |
+| AC09 | An unapproved recommendation is invisible; Premium access and consent are checked server-side. |
+| AC10 | A seeking mission is public but applications are refused, even through a direct request. |
+| AC11 | Simulated partial funding persists; applications stay closed. |
+| AC12 | Simulated full confirmed funding opens applications for Free and Premium, without creating a new mission. |
+| AC13 | A duplicated funding request is idempotent; two concurrent funders cannot exceed the goal. |
+| AC14 | A Free company can fund but cannot use the reserved recruiter contact; a downgrade keeps the history. |
+| AC15 | Search, filters, pagination and empty states work with real database data. |
+| AC16 | Keyboard navigation, forms and responsive layouts are tested at 320, 390, 768 and 1440 px. |
+| AC17 | No exposed secret, no real payment, no fictional statistic outside the labelled seed. |
+| AC18 | Production build, migrations on an empty database, seed and smoke test on the deployed URL succeed. |
 
-Tests unitaires : calcul des droits, transitions, montants, quotas, portfolio. Intégration PostgreSQL : contraintes, transactions, concurrence, ownership. E2E Playwright : parcours professionnel/association, financement/entreprise, permissions, erreurs. Accessibilité : axe et manuel. CI bloque sur tests P0, typecheck et build. Rapport de tests indique réussites, échecs et non exécutés. Objectif indicatif couverture 80 % des modules métier critiques, pas un substitut aux scénarios.
+Unit tests: entitlement calculation, transitions, amounts, quotas, portfolio. PostgreSQL integration: constraints, transactions, concurrency, ownership. Playwright E2E: professional/non-profit journeys, funding/company, permissions, errors. Accessibility: axe and manual. CI blocks on P0 tests, typecheck and build. The test report lists passes, failures and tests not run. Indicative target of 80% coverage of critical business modules, which does not replace the scenarios.
 
-## 14. Démonstration et livraison
-Seed : au moins 3 associations fictives vérifiées, 6 professionnels de catégories variées dont Free/Premium, 2 entreprises, 6 services, 9 missions réparties entre trois catégories, une collaboration terminée et une collecte partielle. Comptes démo documentés sans réutiliser de vrais secrets. Démo : association publie un besoin, professionnel candidate, association accepte, professionnel livre, association valide, portfolio apparaît ; entreprise découvre talent et finance le restant d’une mission, statut change, professionnel Free candidate. Montrer actualisation et persistance. Ne pas dépendre d’un service IA externe. Préparer données de secours et script de remise à zéro réservé à environnement démo.
+## 14. Demo and delivery
+Seed: at least 3 verified fictional non-profits, 6 professionals across categories including Free/Premium, 2 companies, 6 services, 9 missions spread across the three categories, one completed collaboration and one partial fundraiser. Demo accounts documented without reusing real secrets. Demo: a non-profit posts a need, a professional applies, the non-profit accepts, the professional delivers, the non-profit approves, the portfolio entry appears; a company discovers talent and funds the rest of a mission, the status changes, a Free professional applies. Show refresh and persistence. Do not depend on an external AI service. Prepare backup data and a reset script restricted to the demo environment.
 
-Ordre de réalisation : fondations/auth/BDD → catalogue et profils → publication et candidatures → collaboration/validation/portfolio → financement/permissions → design polish/tests/déploiement. Si temps limité, retirer messagerie, exports, projets et recrutement avancé avant de sacrifier les parcours P0. Definition of Done : critères P0 vérifiés, pas de bouton trompeur, migration reproductible, déploiement accessible, documentation et limites explicites.
+Build order: foundations/auth/DB → catalogue and profiles → publishing and applications → collaboration/approval/portfolio → funding/permissions → design polish/tests/deployment. If time is short, drop messaging, exports, projects and advanced recruiting before sacrificing the P0 journeys. Definition of Done: P0 criteria verified, no misleading button, reproducible migration, accessible deployment, explicit documentation and limitations.
 
-## 15. Mesure du succès et risques
-Indicateurs : taux de besoins pourvus, délai médian de sélection, taux de missions terminées, taux de validation, professionnels actifs récurrents, financement sécurisé/objectif, entreprises financeuses récurrentes, conversion Premium, revenu récurrent et marge après coûts. Ne pas assimiler valeur estimée des dons au chiffre d’affaires ni aux résultats sociaux mesurés. Risques : démarrage marketplace, qualité des livrables, abus de travail gratuit, disponibilité juniors, confidentialité, financement insuffisant, concurrence, coûts de coordination, réglementation internationale. Réduire via périmètre court, livrables clairs, vérification, modération, pilotes locaux, entretiens entreprises/associations, validation des prix et politique de litiges.
+## 15. Measuring success and risks
+Indicators: rate of filled needs, median selection time, rate of completed missions, approval rate, recurring active professionals, secured funding vs goal, recurring funding companies, Premium conversion, recurring revenue and margin after costs. Do not equate the estimated value of donations with revenue or with measured social outcomes. Risks: marketplace cold start, deliverable quality, abuse of free work, availability of juniors, privacy, insufficient funding, competition, coordination costs, international regulation. Mitigate through short scope, clear deliverables, verification, moderation, local pilots, interviews with companies/non-profits, price validation and a dispute policy.
 
-## 16. Décisions ouvertes
-Nom/marque/domaines à vérifier ; prix et quotas proposés ; modalités exactes de visibilité des recommandations ; financement invité en MVP ou P2 ; règles de collecte expirée et remboursements ; fiscalité et contrats par pays ; prestataire de paiement ; vérification légale ; coûts et rentabilité ; SLA réels. La gratuité de consultation des projets pour les donateurs impose de réserver au Premium la vue carrière anticipée plutôt que de prétendre rendre secrète une offre publique. Aucun standard n’est déclaré certifié et aucune fonctionnalité n’est déclarée implémentée par ce PRD.
+## 16. Open decisions
+Name/brand/domains to check; proposed prices and quotas; exact visibility rules for recommendations; guest funding in the MVP or P2; rules for expired fundraisers and refunds; tax and contracts per country; payment provider; legal verification; costs and profitability; real SLAs. Because browsing projects is free for donors, the early career view must be the Premium feature rather than pretending to keep a public offer secret. No standard is declared certified and no feature is declared implemented by this PRD.

@@ -1,32 +1,46 @@
-# Démonstration
+# Demo
 
-Toutes les données de démo sont **fictives** : les noms de personnes contiennent « Démo- » et ceux des organisations « (fictif) ». Les financements et abonnements sont **simulés** : aucun paiement réel n'a lieu.
+All demo data is **fictional**: people's last names start with "Demo-" and organization names end with "(fictional)". Funding and subscriptions are **simulated**: no real payment ever takes place.
 
-## Préparer la base
+> Databases seeded before the English translation contain the original French demo content (for example "Démo-" names and "(fictif)" organizations). The seed script never overwrites existing data.
+
+## Prepare the database
 ```bash
-npm run db:migrate   # applique drizzle/0000 et 0001 sur Neon
-npm run db:seed      # non destructif : s'arrête si le compte de référence existe déjà
+# .env.local must contain DATABASE_URL, DATABASE_URL_UNPOOLED and SEED_DEMO_PASSWORD
+npm run db:migrate   # applies drizzle/0000 and 0001
+npm run db:seed      # non-destructive: stops if the reference account already exists
 ```
 
-## Comptes (mot de passe commun : `demo-skilldonation-2026`)
-| Rôle | Email | Particularité |
+The seed gives every demo account the password set in `SEED_DEMO_PASSWORD` (12 characters minimum). The password is **never committed**: choose your own for your local or demo database.
+
+## Accounts (password: the value of `SEED_DEMO_PASSWORD`)
+| Role | Email | Notes |
 |---|---|---|
-| Association | asso@demo.skilldonation.test | vérifiée (simulation), missions publiées, livrables à valider |
-| Professionnel Free | pro@demo.skilldonation.test | plan Free, quotas visibles |
-| Professionnel Premium | premium@demo.skilldonation.test | plan Premium, vue carrière |
-| Entreprise Discover | entreprise@demo.skilldonation.test | financement, frais de 5 % |
-| Autres | pro2…pro19, asso1…asso7, entreprise1…entreprise4 @demo.skilldonation.test | entreprise1 a le plan Connect, entreprise2 le plan Impact |
+| Non-profit | asso@demo.skilldonation.test | verified (simulated), published missions, deliverables to review |
+| Free professional | pro@demo.skilldonation.test | Free plan, visible quotas |
+| Premium professional | premium@demo.skilldonation.test | Premium plan, career view |
+| Discover company | entreprise@demo.skilldonation.test | funding, 5% fee |
+| Others | pro2…pro19, asso1…asso7, entreprise1…entreprise4 @demo.skilldonation.test | entreprise1 is on the Connect plan, entreprise2 on the Impact plan |
 
-Contenu du dataset : 20 professionnels, 8 associations, 5 entreprises, 25 prestations, 30 missions. Parmi les missions : 12 dons de compétences, 8 en collecte partielle et 10 financées à 100 %. On y trouve aussi des candidatures en attente, des collaborations en cours, livrées ou validées, des portfolios et des recommandations approuvées ou à relire.
+The email addresses use the reserved `.test` domain and keep their original identifiers (`asso`, `entreprise`) so that they match databases that were already seeded.
 
-## Parcours conseillés (3 à 5 min)
-1. **Financement** : connecté en entreprise, ouvrir une mission « À financer » puis « Compléter ». La mission passe en « Financée » et les candidatures s'ouvrent.
-2. **Don de compétences** : connecté en association, publier un besoin. Connecté en pro, candidater. En association, accepter, ce qui crée la collaboration. En pro, déposer un lien. En association, valider. Le portfolio est enrichi et une recommandation est proposée.
-3. **Prestation** : connecté en association, demander une prestation. En pro, Espace › Demandes reçues › Accepter.
-4. **Quota** : connecté en pro Free, publier une 4e prestation, ce qui est refusé. Activer Premium (simulation), puis réessayer.
+Dataset: 20 professionals, 8 non-profits, 5 companies, 25 services, 30 missions. Among the missions: 12 skill donations, 8 partial fundraisers and 10 missions 100% funded. It also includes pending applications, ongoing/delivered/approved collaborations, portfolios, and recommendations that are approved or awaiting review.
 
-## Limites à annoncer honnêtement
-- Pas d'email : la vérification d'email et la récupération de mot de passe ne sont pas disponibles.
-- La vérification des associations est simulée (`DEMO_AUTO_VERIFY`).
-- Contact recruteur, alertes email, exports et projets multi-besoins sont prévus et non implémentés.
-- Les livrables sont des liens HTTPS : aucun fichier n'est téléversé.
+## Suggested walkthroughs (3 to 5 min)
+1. **Funding**: signed in as a company, open a "Mission to fund", then click "Complete (…)" and "Simulate funding". It becomes a "Funded mission" and applications open.
+2. **Skill donation**: signed in as a non-profit, post a need. Signed in as a professional, apply. Back as the non-profit, accept, which creates the collaboration. As the professional, submit a link. As the non-profit, approve. The portfolio is updated and a recommendation draft is proposed.
+3. **Service**: signed in as a non-profit, request a service. As the professional, Dashboard › Requests received › Accept.
+4. **Quota**: signed in as a Free professional, publish a 4th service, which is refused. Activate Premium (simulation), then try again.
+
+## Limitations to state honestly
+- No email: email verification and password recovery are not available.
+- Non-profit verification is simulated (`DEMO_AUTO_VERIFY`).
+- Recruiter contact, email alerts, exports and multi-need projects are planned and not implemented.
+- Deliverables are HTTPS links: no file is uploaded.
+
+## End-to-end tests
+The Playwright tests sign in with the demo accounts and **write to the database they run against** (missions prefixed with `[E2E]`). Run them only against a local or disposable database:
+```bash
+npm run dev                                   # in another terminal
+E2E_DEMO_PASSWORD='<your SEED_DEMO_PASSWORD>' npm run test:e2e
+```

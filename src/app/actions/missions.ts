@@ -25,7 +25,7 @@ import {
   withdrawApplication,
 } from "@/server/commands";
 
-const INVALID = "Certains champs sont à corriger.";
+const INVALID = "Some fields need to be corrected.";
 
 export async function createMissionAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireUser();
@@ -62,7 +62,7 @@ export async function createMissionAction(_prev: ActionState, fd: FormData): Pro
     return toState(e);
   }
   revalidatePath("/missions");
-  redirect(`/espace/missions/${id}?cree=1`);
+  redirect(`/dashboard/missions/${id}?created=1`);
 }
 
 export async function publishMissionAction(missionId: string): Promise<ActionState> {
@@ -72,8 +72,8 @@ export async function publishMissionAction(missionId: string): Promise<ActionSta
   } catch (e) {
     return toState(e);
   }
-  revalidatePath(`/espace/missions/${missionId}`);
-  return { ok: true, message: "Mission publiée : elle est visible dans le catalogue." };
+  revalidatePath(`/dashboard/missions/${missionId}`);
+  return { ok: true, message: "Mission published: it is now visible in the catalogue." };
 }
 
 export async function applyAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -92,7 +92,7 @@ export async function applyAction(_prev: ActionState, fd: FormData): Promise<Act
     return toState(e);
   }
   revalidatePath(`/missions/${parsed.data.missionId}`);
-  return { ok: true, message: "Candidature envoyée. L’association a été notifiée." };
+  return { ok: true, message: "Application sent. The non-profit has been notified." };
 }
 
 export async function withdrawApplicationAction(applicationId: string): Promise<ActionState> {
@@ -103,8 +103,8 @@ export async function withdrawApplicationAction(applicationId: string): Promise<
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace");
-  return { ok: true, message: "Candidature retirée." };
+  revalidatePath("/dashboard");
+  return { ok: true, message: "Application withdrawn." };
 }
 
 export async function decideApplicationAction(applicationId: string, decision: "accept" | "reject"): Promise<ActionState> {
@@ -113,12 +113,12 @@ export async function decideApplicationAction(applicationId: string, decision: "
   try {
     const r = await decideApplication(actor, applicationId, decision);
     collaborationId = r.collaborationId;
-    revalidatePath(`/espace/missions/${r.missionId}`);
+    revalidatePath(`/dashboard/missions/${r.missionId}`);
   } catch (e) {
     return toState(e);
   }
-  if (collaborationId) redirect(`/espace/collaborations/${collaborationId}`);
-  return { ok: true, message: "Candidature refusée. Le candidat a été notifié." };
+  if (collaborationId) redirect(`/dashboard/collaborations/${collaborationId}`);
+  return { ok: true, message: "Application declined. The applicant has been notified." };
 }
 
 export async function submitDeliverableAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -134,8 +134,8 @@ export async function submitDeliverableAction(_prev: ActionState, fd: FormData):
   } catch (e) {
     return toState(e);
   }
-  revalidatePath(`/espace/collaborations/${parsed.data.collaborationId}`);
-  return { ok: true, message: "Livrable déposé. L’association a été notifiée." };
+  revalidatePath(`/dashboard/collaborations/${parsed.data.collaborationId}`);
+  return { ok: true, message: "Deliverable submitted. The non-profit has been notified." };
 }
 
 export async function requestRevisionAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -147,8 +147,8 @@ export async function requestRevisionAction(_prev: ActionState, fd: FormData): P
   } catch (e) {
     return toState(e);
   }
-  revalidatePath(`/espace/collaborations/${parsed.data.collaborationId}`);
-  return { ok: true, message: "Demande de correction envoyée." };
+  revalidatePath(`/dashboard/collaborations/${parsed.data.collaborationId}`);
+  return { ok: true, message: "Revision request sent." };
 }
 
 export async function validateCollaborationAction(collaborationId: string): Promise<ActionState> {
@@ -158,8 +158,8 @@ export async function validateCollaborationAction(collaborationId: string): Prom
   } catch (e) {
     return toState(e);
   }
-  revalidatePath(`/espace/collaborations/${collaborationId}`);
-  return { ok: true, message: "Réalisation validée. Le portfolio du professionnel a été enrichi." };
+  revalidatePath(`/dashboard/collaborations/${collaborationId}`);
+  return { ok: true, message: "Work approved. The professional's portfolio has been updated." };
 }
 
 export async function fundAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -172,17 +172,17 @@ export async function fundAction(_prev: ActionState, fd: FormData): Promise<Acti
   });
   if (!parsed.success) return fail("VALIDATION", INVALID, fieldErrorsOf(parsed.error));
   const amountCents = eurosToCents(parsed.data.amountEuros);
-  if (amountCents === null) return fail("VALIDATION", INVALID, { amountEuros: ["Montant invalide."] });
+  if (amountCents === null) return fail("VALIDATION", INVALID, { amountEuros: ["Invalid amount."] });
   try {
     const r = await simulateFunding(actor, { ...parsed.data, amountCents });
     revalidatePath(`/missions/${parsed.data.missionId}`);
-    if (r.replayed) return { ok: true, code: "REPLAYED", message: "Ce financement était déjà enregistré : il n’a pas été compté deux fois." };
+    if (r.replayed) return { ok: true, code: "REPLAYED", message: "This funding was already recorded: it was not counted twice." };
     return {
       ok: true,
       code: r.secured ? "SECURED" : "CONFIRMED",
       message: r.secured
-        ? "Financement simulé confirmé. La mission est financée à 100 % : les candidatures sont ouvertes."
-        : "Financement simulé confirmé. Merci : la jauge a été mise à jour.",
+        ? "Simulated funding confirmed. The mission is 100% funded: applications are now open."
+        : "Simulated funding confirmed. Thank you: the progress bar has been updated.",
     };
   } catch (e) {
     return toState(e);

@@ -11,7 +11,7 @@ import { FormAlert } from "../form-bits";
 export function ActionButton({
   action,
   label,
-  pendingLabel = "Patientez…",
+  pendingLabel = "Please wait…",
   confirm,
   className = "btn btn-primary btn-sm",
 }: {
@@ -38,10 +38,10 @@ export function ActionButton({
         <div role="group" aria-label="Confirmation" className="flex flex-wrap items-center gap-2">
           <span className="text-sm">{confirm}</span>
           <button type="button" className={className} onClick={run} disabled={pending} autoFocus>
-            Confirmer
+            Confirm
           </button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAsking(false)}>
-            Annuler
+            Cancel
           </button>
         </div>
       ) : (

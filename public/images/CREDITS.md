@@ -1,8 +1,8 @@
-# Crédits photos
+# Photo credits
 
-Photos sous licence Unsplash (https://unsplash.com/license) : usage commercial gratuit, attribution non obligatoire mais faite ici.
+Photos under the Unsplash License (https://unsplash.com/license): free for commercial use, attribution not required but provided here.
 
-| Fichier | Source |
+| File | Source |
 |---|---|
 | benevoles.jpg | https://unsplash.com/photos/3k3l2brxmwQ (Joel Muniz) |
 | binome.jpg | https://unsplash.com/photos/tRvuRPE8cr4 |

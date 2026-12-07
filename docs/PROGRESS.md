@@ -1,40 +1,47 @@
-# Journal d'avancement
+# Progress log
 
 ## 2026-12-05
-- Audit : backend métier existant (missions, candidatures, collaborations, livrables, portfolio, financement simulé), qui est transactionnel, utilise des verrous de ligne et gère l'idempotence. Il n'y avait aucune page sauf la page par défaut de Next.
-- `npx next typegen` corrige l'erreur `LayoutProps`. `npm run typecheck` et `npm run lint` donnent 0 erreur.
-- Ajout de `lucide-react`.
-- Bloquant : `DATABASE_URL` vide dans `.env.local`.
+- Audit: existing business backend (missions, applications, collaborations, deliverables, portfolio, simulated funding), which is transactional, uses row locks and handles idempotency. There were no pages except the default Next.js page.
+- `npx next typegen` fixes the `LayoutProps` error. `npm run typecheck` and `npm run lint` report 0 errors.
+- Added `lucide-react`.
+- Blocker: `DATABASE_URL` empty in `.env.local`.
 
-## 2026-12-05 (suite) — interrompu par la limite d'usage
-Fait (compilé, `npm run typecheck` à 0 erreur, **rien testé contre la BDD**, car `DATABASE_URL` est vide) :
-- Schéma étendu : prestations, demandes, abonnements, notifications, recommandations, collaboration à source exclusive. Migration `drizzle/0001_*.sql` générée, non appliquée.
-- Couche métier : `src/server/services.ts`, `account.ts`, `shared.ts`, notifications et recommandation proposée dans `commands.ts`, plans centralisés dans `src/lib/plans.ts`.
-- Server actions : `src/app/actions/{missions,services,account}.ts`.
-- Design system dark noir/rouge (`globals.css`), composants UI, en-tête et menu mobile, pied de page.
-- Pages : accueil, connexion, inscription, /missions et détail, /prestations et détail, /talents et détail, /associations, /organisations/[id], /tarifs, /legal, 404, erreur, /espace (vue d'ensemble), /espace/missions (liste, nouvelle, gestion), /espace/collaborations (liste, détail).
+## 2026-12-05 (continued) — interrupted by the usage limit
+Done (compiled, `npm run typecheck` at 0 errors, **nothing tested against the database** because `DATABASE_URL` was empty):
+- Extended schema: services, requests, subscriptions, notifications, recommendations, collaboration with an exclusive source. Migration `drizzle/0001_*.sql` generated, not applied.
+- Business layer: `src/server/services.ts`, `account.ts`, `shared.ts`, notifications and proposed recommendation in `commands.ts`, plans centralised in `src/lib/plans.ts`.
+- Server actions: `src/app/actions/{missions,services,account}.ts`.
+- Dark black/red design system (`globals.css`), UI components, header and mobile menu, footer.
+- Pages: home, sign-in, sign-up, missions list and detail, services list and detail, talents list and detail, non-profits, organization pages, pricing, legal, 404, error, dashboard overview, dashboard missions (list, new, manage), dashboard collaborations (list, detail).
 
-Reste : pages espace candidatures, prestations (liste et création), demandes, carriere, financements, abonnement, notifications, profil (la sidebar y pointe déjà, elles renvoient 404). Puis seed, `next build`, tests unitaires et E2E, déploiement.
+Remaining: dashboard pages for applications, services (list and creation), requests, career, funding, subscription, notifications, profile (the sidebar already links to them, they returned 404). Then seed, `next build`, unit and E2E tests, deployment.
 
-## 2026-12-05 (reprise)
-- Ajout des 8 pages manquantes de l'espace connecté : candidatures, prestations (liste et création), demandes, vue carrière, financements, abonnement, notifications, profil.
-- `scripts/seed.ts` : jeu de données déterministe, fictif et non destructif. `docs/DEMO.md` liste les comptes.
-- Vérifications réelles : `npm run typecheck` OK, `npm run lint` OK (1 warning hérité), `npm test` 11/11, `next build` OK (30 routes, compilé avec une URL de BDD factice, aucune connexion).
-- Toujours bloqué : `DATABASE_URL` vide. Aucun parcours n'a été exécuté contre Neon et aucune page n'a été inspectée dans un navigateur.
+## 2026-12-05 (resumed)
+- Added the 8 missing dashboard pages: applications, services (list and creation), requests, career view, funding, subscription, notifications, profile.
+- `scripts/seed.ts`: deterministic, fictional and non-destructive dataset. `docs/DEMO.md` lists the accounts.
+- Real checks: `npm run typecheck` OK, `npm run lint` OK (1 inherited warning), `npm test` 11/11, `next build` OK (30 routes, compiled with a dummy DB URL, no connection).
+- Still blocked: `DATABASE_URL` empty. No journey had been run against Neon and no page had been inspected in a browser.
 
-## 2026-12-05 (base connectée)
-- Connexion Neon vérifiée. Migrations 0000 et 0001 appliquées. Seed appliqué, puis relancé sans aucune modification.
-- Contrôles de cohérence SQL : 0 mission financée dont le total diffère du budget, 0 collecte au-delà de son objectif.
-- Smoke test HTTP : routes publiques en 200, `/espace` en 307 hors connexion, 404 sur une URL inconnue, mauvais mot de passe en 401. Les pages réservées à un autre rôle redirigent (307).
-- Playwright : 7/7 E2E en local (A don de compétences, B prestation, C financement et dépassement refusé, C bis idempotence, D quota, downgrade et premium, E isolation entre comptes, F persistance).
-- Corrections issues des tests : annonces `role="status"` quand une action remplace un formulaire par un état, débordement mobile de l'espace connecté (`min-w-0`). Plus aucun débordement de 320 à 1440 px.
-- Problème ouvert : les E2E écrivent dans la base de démo (missions « [E2E] » visibles). Il faut une branche Neon de test ou un nettoyage.
-- Pas encore fait : déploiement Vercel, audit axe et lecteur d'écran, rate limiting applicatif (hors Better Auth), README.
+## 2026-12-05 (database connected)
+- Neon connection verified. Migrations 0000 and 0001 applied. Seed applied, then re-run with no changes.
+- SQL consistency checks: 0 funded missions whose total differs from the budget, 0 fundraisers above their goal.
+- HTTP smoke test: public routes return 200, the dashboard returns 307 when signed out, 404 on an unknown URL, wrong password returns 401. Pages reserved for another role redirect (307).
+- Playwright: 7/7 E2E locally (A skill donation, B service, C funding and rejected overshoot, C bis idempotency, D quota, downgrade and premium, E isolation between accounts, F persistence).
+- Fixes from the tests: `role="status"` announcements when an action replaces a form with a state, mobile overflow in the dashboard (`min-w-0`). No overflow left from 320 to 1440 px.
+- Open issue: E2E tests write to the demo database (missions prefixed "[E2E]" are visible). A Neon test branch or a cleanup is needed.
+- Not done yet: Vercel deployment, axe and screen-reader audit, application-level rate limiting (beyond Better Auth), README.
 
-## 2026-12-05 (retours après test en ligne)
-- Déploiement Vercel corrigé (`vercel.json` framework nextjs) ; test en ligne validé par l'utilisatrice.
-- Mode clair par défaut, renommage en **Skillora** (emails de démo inchangés en base).
-- Accueil : hero, registre, trois acteurs (photos), trois états de mission, rubriques verrouillées, tarifs, CTA. Plus aucune mission ni talent listés.
-- Rubriques publiques remplacées par des présentations hors connexion ; annuaire talents réservé aux plans Connect/Impact.
-- Animations : apparition au défilement, zoom lent des photos ; respect de `prefers-reduced-motion`, contenu visible sans JS.
-- Vérifs : typecheck 0, lint 0 erreur, unitaires 11/11, E2E 8/8 (nouveau G — accès), `next build` OK.
+## 2026-12-05 (feedback after the online test)
+- Vercel deployment fixed (`vercel.json` framework nextjs); online test validated by the maintainer.
+- Light mode by default, renamed to **Skillora** (demo emails unchanged in the database).
+- Home: hero, live register, three actors (photos), three mission states, locked sections, pricing, CTA. No missions or talents listed anymore.
+- Public sections replaced with presentation pages when signed out; talent directory reserved for Connect/Impact plans.
+- Animations: reveal on scroll, slow photo zoom; `prefers-reduced-motion` respected, content visible without JS.
+- Checks: typecheck 0, lint 0 errors, unit 11/11, E2E 8/8 (new G — access), `next build` OK.
+
+## 2026-12-07 (open source release)
+- Whole product translated into English: UI, server messages, validation errors, seed data, tests and documentation.
+- English URLs: `/sign-in`, `/sign-up`, `/dashboard/*`, `/services`, `/organizations/[id]`, `/pricing` (old French URLs now return 404).
+- Hard-coded demo password removed: the seed reads `SEED_DEMO_PASSWORD`, the E2E tests read `E2E_DEMO_PASSWORD`.
+- New README, CONTRIBUTING and MIT license.
+- Checks: `npm run typecheck` OK, `npm run lint` 0 errors (1 inherited warning), `npm test` 11/11, `npm run build` OK. E2E tests updated but **not re-run** after the translation (they need a database and a running server).

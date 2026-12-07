@@ -11,7 +11,7 @@ export function EmptyState({
 }) {
   return (
     <div className="panel flex flex-col items-start gap-3 border-dashed p-6 sm:p-8">
-      <p className="eyebrow">Rien pour l’instant</p>
+      <p className="eyebrow">Nothing yet</p>
       <h3 className="text-lg">{title}</h3>
       {children ? <div className="max-w-prose text-fg-2">{children}</div> : null}
       {action ? (

@@ -33,15 +33,15 @@ export default async function MissionsPage({ searchParams }: PageProps<"/mission
     return (
       <Gate
         index="Missions"
-        title="Des besoins concrets, publiés par des associations"
-        intro="Les associations publient des missions précises : un livrable, une charge estimée, une échéance. Inscrivez-vous pour parcourir le catalogue, candidater ou financer."
+        title="Concrete needs, posted by non-profits"
+        intro="Non-profits post specific missions: one deliverable, an estimated workload, a deadline. Sign up to browse the catalogue, apply or fund."
         points={[
-          `${c.donation} dons de compétences ouverts aux candidatures`,
-          `${c.toFund} missions rémunérées en recherche de financement`,
-          `${c.funded} missions financées à 100 %, candidatures ouvertes`,
+          `${c.donation} skill donations open for applications`,
+          `${c.toFund} paid missions looking for funding`,
+          `${c.funded} missions 100% funded, applications open`,
         ]}
         image="/images/benevoles.jpg"
-        imageAlt="Bénévoles d’une association en action"
+        imageAlt="Non-profit volunteers in action"
         next="/missions"
       />
     );
@@ -65,28 +65,28 @@ export default async function MissionsPage({ searchParams }: PageProps<"/mission
   return (
     <div className="container-x py-10">
       <PageHeader index="Catalogue" title="Missions">
-        Un seul catalogue pour les trois types : don de compétences, mission à financer, mission financée. Les candidatures
-        d’une mission à financer s’ouvrent quand elle atteint 100 %.
+        One catalogue for all three types: skill donation, mission to fund, funded mission. Applications for a
+        mission to fund open once it reaches 100%.
       </PageHeader>
 
-      <form method="get" role="search" aria-label="Filtrer les missions" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="get" role="search" aria-label="Filter missions" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="field sm:col-span-2">
-          <label htmlFor="q" className="label">Recherche</label>
-          <input id="q" name="q" defaultValue={f.q} className="input" placeholder="Titre, résumé, association…" />
+          <label htmlFor="q" className="label">Search</label>
+          <input id="q" name="q" defaultValue={f.q} className="input" placeholder="Title, summary, non-profit…" />
         </div>
         <div className="field">
           <label htmlFor="type" className="label">Type</label>
           <select id="type" name="type" defaultValue={f.type ?? ""} className="select">
-            <option value="">Tous</option>
-            <option value="skill_donation">Don de compétences</option>
-            <option value="to_fund">À financer</option>
-            <option value="funded">Financée</option>
+            <option value="">All</option>
+            <option value="skill_donation">Skill donation</option>
+            <option value="to_fund">To fund</option>
+            <option value="funded">Funded</option>
           </select>
         </div>
         <div className="field">
-          <label htmlFor="category" className="label">Catégorie</label>
+          <label htmlFor="category" className="label">Category</label>
           <select id="category" name="category" defaultValue={f.category ?? ""} className="select">
-            <option value="">Toutes</option>
+            <option value="">All</option>
             {Object.entries(CATEGORIES).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
@@ -95,48 +95,48 @@ export default async function MissionsPage({ searchParams }: PageProps<"/mission
         <div className="field">
           <label htmlFor="cause" className="label">Cause</label>
           <select id="cause" name="cause" defaultValue={f.cause ?? ""} className="select">
-            <option value="">Toutes</option>
+            <option value="">All</option>
             {Object.entries(CAUSES).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="location" className="label">Modalité</label>
+          <label htmlFor="location" className="label">Work mode</label>
           <select id="location" name="location" defaultValue={f.location ?? ""} className="select">
-            <option value="">Toutes</option>
+            <option value="">All</option>
             {Object.entries(LOCATION_MODES).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="duration" className="label">Charge</label>
+          <label htmlFor="duration" className="label">Workload</label>
           <select id="duration" name="duration" defaultValue={f.duration ?? ""} className="select">
-            <option value="">Toutes</option>
-            <option value="short">Courte (≤ 20 h)</option>
-            <option value="medium">Moyenne (21–80 h)</option>
-            <option value="long">Longue (&gt; 80 h)</option>
+            <option value="">All</option>
+            <option value="short">Short (≤ 20 h)</option>
+            <option value="medium">Medium (21–80 h)</option>
+            <option value="long">Long (&gt; 80 h)</option>
           </select>
         </div>
         <div className="field">
-          <label htmlFor="skill" className="label">Compétence</label>
+          <label htmlFor="skill" className="label">Skill</label>
           <select id="skill" name="skill" defaultValue={f.skill ?? ""} className="select" disabled={!skillOptions} aria-describedby="skill-hint">
-            <option value="">Toutes</option>
+            <option value="">All</option>
             {skillOptions ? Object.entries(skillOptions).map(([v, l]) => <option key={v} value={v}>{l}</option>) : null}
           </select>
-          {!skillOptions ? <span id="skill-hint" className="hint">Choisissez d’abord une catégorie, puis filtrez.</span> : null}
+          {!skillOptions ? <span id="skill-hint" className="hint">Choose a category first, then filter.</span> : null}
         </div>
         <div className="field">
-          <label htmlFor="sort" className="label">Tri</label>
+          <label htmlFor="sort" className="label">Sort</label>
           <select id="sort" name="sort" defaultValue={f.sort ?? "recent"} className="select">
-            <option value="recent">Plus récentes</option>
-            <option value="deadline">Échéance la plus proche</option>
+            <option value="recent">Most recent</option>
+            <option value="deadline">Closest deadline</option>
           </select>
         </div>
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
-          <button type="submit" className="btn btn-secondary">Filtrer</button>
-          {active ? <Link href="/missions" className="btn btn-ghost">Réinitialiser</Link> : null}
+          <button type="submit" className="btn btn-secondary">Filter</button>
+          {active ? <Link href="/missions" className="btn btn-ghost">Reset</Link> : null}
         </div>
       </form>
 
@@ -151,7 +151,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/mission
         </div>
       ) : (
         <div className="mt-4">
-          <EmptyState title="Aucune mission ne correspond à ces filtres." action={{ href: "/missions", label: "Réinitialiser les filtres" }} />
+          <EmptyState title="No missions match these filters." action={{ href: "/missions", label: "Reset filters" }} />
         </div>
       )}
       <Pagination

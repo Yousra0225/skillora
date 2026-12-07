@@ -10,17 +10,17 @@ export function SiteFooter() {
           <Logo />
           <p className="mt-3 max-w-sm">{BRAND.tagline}</p>
         </div>
-        <nav aria-label="Liens de pied de page">
+        <nav aria-label="Footer links">
           <ul className="grid gap-2">
             <li><Link className="hover:text-fg" href="/missions">Missions</Link></li>
-            <li><Link className="hover:text-fg" href="/prestations">Prestations offertes</Link></li>
-            <li><Link className="hover:text-fg" href="/tarifs">Tarifs</Link></li>
-            <li><Link className="hover:text-fg" href="/legal">Mentions, CGU et confidentialité</Link></li>
+            <li><Link className="hover:text-fg" href="/services">Donated services</Link></li>
+            <li><Link className="hover:text-fg" href="/pricing">Pricing</Link></li>
+            <li><Link className="hover:text-fg" href="/legal">Legal notice, terms and privacy</Link></li>
           </ul>
         </nav>
         <p className="border-l-[3px] border-l-warning pl-3">
-          Prototype de démonstration. Financements et abonnements <strong className="text-fg">simulés</strong> : aucun
-          paiement réel. Les organisations et personnes présentées sont <strong className="text-fg">fictives</strong>.
+          Demo prototype. Funding and subscriptions are <strong className="text-fg">simulated</strong>: no real
+          payment takes place. All organizations and people shown are <strong className="text-fg">fictional</strong>.
         </p>
       </div>
     </footer>

@@ -54,7 +54,7 @@ export async function createMission(actor: CurrentUser, input: MissionInput) {
   return db.transaction(async (tx) => {
     const org = await ownAssociation(tx, actor);
     if (input.publish && org.verification !== "verified") {
-      throw new DomainError("NOT_VERIFIED", "Votre association doit être vérifiée avant de publier. Vous pouvez enregistrer un brouillon.");
+      throw new DomainError("NOT_VERIFIED", "Your non-profit must be verified before publishing. You can save a draft.");
     }
     const paid = input.type === "paid";
     const [m] = await tx
@@ -91,13 +91,13 @@ export async function createMission(actor: CurrentUser, input: MissionInput) {
 export async function publishMission(actor: CurrentUser, missionId: string) {
   return db.transaction(async (tx) => {
     const org = await ownAssociation(tx, actor);
-    if (org.verification !== "verified") throw new DomainError("NOT_VERIFIED", "Association non vérifiée.");
+    if (org.verification !== "verified") throw new DomainError("NOT_VERIFIED", "Non-profit not verified.");
     const updated = await tx
       .update(missions)
       .set({ lifecycle: "published", publishedAt: new Date() })
       .where(and(eq(missions.id, missionId), eq(missions.associationId, org.id), eq(missions.lifecycle, "draft")))
       .returning({ id: missions.id });
-    if (updated.length === 0) throw new DomainError("CONFLICT", "Cette mission ne peut pas être publiée.");
+    if (updated.length === 0) throw new DomainError("CONFLICT", "This mission cannot be published.");
     await audit(tx, actor.id, "mission.publish", "mission", missionId);
   });
 }
@@ -108,15 +108,15 @@ export async function applyToMission(
   actor: CurrentUser,
   input: { missionId: string; message: string; availability: string; portfolioUrl: string | null },
 ) {
-  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Seuls les professionnels peuvent candidater.");
+  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Only professionals can apply.");
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(missions).where(eq(missions.id, input.missionId)).limit(1).for("share");
-    if (!m) throw new DomainError("NOT_FOUND", "Mission introuvable.");
+    if (!m) throw new DomainError("NOT_FOUND", "Mission not found.");
     if (!applicationsOpen(m)) {
       const reason =
         m.fundingStatus === "seeking"
-          ? "Cette mission attend encore son financement : les candidatures ouvriront quand elle sera financée à 100 %."
-          : "Les candidatures sont fermées pour cette mission.";
+          ? "This mission is still awaiting funding: applications will open once it is 100% funded."
+          : "Applications are closed for this mission.";
       throw new DomainError("APPLICATIONS_CLOSED", reason);
     }
     const inserted = await tx
@@ -130,15 +130,15 @@ export async function applyToMission(
       })
       .onConflictDoNothing()
       .returning({ id: applications.id });
-    if (inserted.length === 0) throw new DomainError("DUPLICATE", "Vous avez déjà candidaté à cette mission.");
+    if (inserted.length === 0) throw new DomainError("DUPLICATE", "You have already applied to this mission.");
     await audit(tx, actor.id, "application.create", "application", inserted[0].id);
     const [org] = await tx.select({ ownerId: organizations.ownerId }).from(organizations).where(eq(organizations.id, m.associationId));
     if (org) {
       await notify(tx, {
         userId: org.ownerId,
         type: "application.new",
-        title: `Nouvelle candidature de ${actor.name} pour « ${m.title} »`,
-        href: `/espace/missions/${m.id}`,
+        title: `New application from ${actor.name} for “${m.title}”`,
+        href: `/dashboard/missions/${m.id}`,
         dedupeKey: `application.new:${inserted[0].id}`,
       });
     }
@@ -152,7 +152,7 @@ export async function withdrawApplication(actor: CurrentUser, applicationId: str
     .set({ status: "withdrawn", decidedAt: new Date() })
     .where(and(eq(applications.id, applicationId), eq(applications.professionalId, actor.id), eq(applications.status, "pending")))
     .returning({ id: applications.id, missionId: applications.missionId });
-  if (updated.length === 0) throw new DomainError("CONFLICT", "Cette candidature ne peut plus être retirée.");
+  if (updated.length === 0) throw new DomainError("CONFLICT", "This application can no longer be withdrawn.");
   return updated[0].missionId;
 }
 
@@ -160,11 +160,11 @@ export async function decideApplication(actor: CurrentUser, applicationId: strin
   return db.transaction(async (tx) => {
     const org = await ownAssociation(tx, actor);
     const [app] = await tx.select().from(applications).where(eq(applications.id, applicationId)).limit(1);
-    if (!app) throw new DomainError("NOT_FOUND", "Candidature introuvable.");
+    if (!app) throw new DomainError("NOT_FOUND", "Application not found.");
     // Lock the mission row: two concurrent acceptances serialize here.
     const [m] = await tx.select().from(missions).where(eq(missions.id, app.missionId)).limit(1).for("update");
-    if (!m || m.associationId !== org.id) throw new DomainError("NOT_FOUND", "Candidature introuvable.");
-    if (app.status !== "pending") throw new DomainError("CONFLICT", "Cette candidature a déjà été traitée.");
+    if (!m || m.associationId !== org.id) throw new DomainError("NOT_FOUND", "Application not found.");
+    if (app.status !== "pending") throw new DomainError("CONFLICT", "This application has already been handled.");
 
     if (decision === "reject") {
       await tx.update(applications).set({ status: "rejected", decidedAt: new Date() }).where(eq(applications.id, app.id));
@@ -172,14 +172,14 @@ export async function decideApplication(actor: CurrentUser, applicationId: strin
       await notify(tx, {
         userId: app.professionalId,
         type: "application.rejected",
-        title: `Votre candidature pour « ${m.title} » n’a pas été retenue`,
+        title: `Your application for “${m.title}” was not selected`,
         href: `/missions/${m.id}`,
         dedupeKey: `application.rejected:${app.id}`,
       });
       return { missionId: m.id, collaborationId: null };
     }
 
-    if (!applicationsOpen(m)) throw new DomainError("CONFLICT", "Le poste de cette mission est déjà attribué ou fermé.");
+    if (!applicationsOpen(m)) throw new DomainError("CONFLICT", "This mission has already been assigned or is closed.");
     const now = new Date();
     await tx.update(applications).set({ status: "accepted", decidedAt: now }).where(eq(applications.id, app.id));
     // P0: one position — close the other pending applications.
@@ -209,8 +209,8 @@ export async function decideApplication(actor: CurrentUser, applicationId: strin
     await notify(tx, {
       userId: app.professionalId,
       type: "application.accepted",
-      title: `Candidature acceptée : « ${m.title} ». La collaboration commence.`,
-      href: `/espace/collaborations/${collab.id}`,
+      title: `Application accepted: “${m.title}”. The collaboration starts now.`,
+      href: `/dashboard/collaborations/${collab.id}`,
       dedupeKey: `application.accepted:${app.id}`,
     });
     return { missionId: m.id, collaborationId: collab.id };
@@ -221,16 +221,16 @@ export async function decideApplication(actor: CurrentUser, applicationId: strin
 
 async function lockCollaboration(tx: Tx, collaborationId: string) {
   const [c] = await tx.select().from(collaborations).where(eq(collaborations.id, collaborationId)).limit(1).for("update");
-  if (!c) throw new DomainError("NOT_FOUND", "Collaboration introuvable.");
+  if (!c) throw new DomainError("NOT_FOUND", "Collaboration not found.");
   return c;
 }
 
 export async function submitDeliverable(actor: CurrentUser, input: { collaborationId: string; url: string; note: string }) {
   return db.transaction(async (tx) => {
     const c = await lockCollaboration(tx, input.collaborationId);
-    if (c.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Collaboration introuvable.");
+    if (c.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Collaboration not found.");
     if (c.status !== "in_progress" && c.status !== "revision_requested") {
-      throw new DomainError("CONFLICT", "Un livrable est déjà en attente de validation, ou la collaboration est terminée.");
+      throw new DomainError("CONFLICT", "A deliverable is already awaiting review, or the collaboration has ended.");
     }
     const [{ v }] = await tx
       .select({ v: max(deliverables.version) })
@@ -245,8 +245,8 @@ export async function submitDeliverable(actor: CurrentUser, input: { collaborati
       await notify(tx, {
         userId: org.ownerId,
         type: "deliverable.submitted",
-        title: `Livrable v${version} reçu pour « ${c.snapshot.title} »`,
-        href: `/espace/collaborations/${c.id}`,
+        title: `Deliverable v${version} received for “${c.snapshot.title}”`,
+        href: `/dashboard/collaborations/${c.id}`,
         dedupeKey: `deliverable.submitted:${c.id}:${version}`,
       });
     }
@@ -255,7 +255,7 @@ export async function submitDeliverable(actor: CurrentUser, input: { collaborati
 
 async function assertAssociationOwner(tx: Tx, actor: CurrentUser, associationId: string) {
   const org = await ownAssociation(tx, actor);
-  if (org.id !== associationId) throw new DomainError("NOT_FOUND", "Collaboration introuvable.");
+  if (org.id !== associationId) throw new DomainError("NOT_FOUND", "Collaboration not found.");
   return org;
 }
 
@@ -266,7 +266,7 @@ async function latestDeliverable(tx: Tx, collaborationId: string) {
     .where(eq(deliverables.collaborationId, collaborationId))
     .orderBy(sql`${deliverables.version} desc`)
     .limit(1);
-  if (!d) throw new DomainError("CONFLICT", "Aucun livrable à examiner.");
+  if (!d) throw new DomainError("CONFLICT", "No deliverable to review.");
   return d;
 }
 
@@ -274,7 +274,7 @@ export async function requestRevision(actor: CurrentUser, input: { collaboration
   return db.transaction(async (tx) => {
     const c = await lockCollaboration(tx, input.collaborationId);
     await assertAssociationOwner(tx, actor, c.associationId);
-    if (c.status !== "submitted") throw new DomainError("CONFLICT", "Aucun livrable en attente de validation.");
+    if (c.status !== "submitted") throw new DomainError("CONFLICT", "No deliverable is awaiting review.");
     const d = await latestDeliverable(tx, c.id);
     await tx.update(deliverables).set({ status: "revision_requested", feedback: input.feedback }).where(eq(deliverables.id, d.id));
     await tx.update(collaborations).set({ status: "revision_requested" }).where(eq(collaborations.id, c.id));
@@ -282,8 +282,8 @@ export async function requestRevision(actor: CurrentUser, input: { collaboration
     await notify(tx, {
       userId: c.professionalId,
       type: "deliverable.revision",
-      title: `Correction demandée sur « ${c.snapshot.title} » (v${d.version})`,
-      href: `/espace/collaborations/${c.id}`,
+      title: `Revision requested on “${c.snapshot.title}” (v${d.version})`,
+      href: `/dashboard/collaborations/${c.id}`,
       dedupeKey: `deliverable.revision:${c.id}:${d.version}`,
     });
   });
@@ -293,7 +293,7 @@ export async function validateCollaboration(actor: CurrentUser, collaborationId:
   return db.transaction(async (tx) => {
     const c = await lockCollaboration(tx, collaborationId);
     const org = await assertAssociationOwner(tx, actor, c.associationId);
-    if (c.status !== "submitted") throw new DomainError("CONFLICT", "Cette collaboration ne peut pas être validée dans son état actuel.");
+    if (c.status !== "submitted") throw new DomainError("CONFLICT", "This collaboration cannot be approved in its current state.");
     const d = await latestDeliverable(tx, c.id);
     const now = new Date();
     const [pro] = await tx.select({ name: user.name }).from(user).where(eq(user.id, c.professionalId)).limit(1);
@@ -316,7 +316,7 @@ export async function validateCollaboration(actor: CurrentUser, collaborationId:
         hours: c.snapshot.estimatedHours,
         deliverableUrl: d.url,
         attestation: attestationText({
-          professionalName: pro?.name ?? "le professionnel",
+          professionalName: pro?.name ?? "the professional",
           associationName: org.name,
           title: c.snapshot.title,
           hours: c.snapshot.estimatedHours,
@@ -336,7 +336,7 @@ export async function validateCollaboration(actor: CurrentUser, collaborationId:
         professionalId: c.professionalId,
         associationId: org.id,
         draft: recommendationDraft({
-          professionalName: pro?.name ?? "Le professionnel",
+          professionalName: pro?.name ?? "The professional",
           associationName: org.name,
           title: c.snapshot.title,
           skills: c.snapshot.skills.map(skillLabel),
@@ -348,8 +348,8 @@ export async function validateCollaboration(actor: CurrentUser, collaborationId:
     await notify(tx, {
       userId: c.professionalId,
       type: "collaboration.completed",
-      title: `« ${c.snapshot.title} » est validée : une entrée a été ajoutée à votre portfolio`,
-      href: `/espace/collaborations/${c.id}`,
+      title: `“${c.snapshot.title}” was approved: a new entry was added to your portfolio`,
+      href: `/dashboard/collaborations/${c.id}`,
       dedupeKey: `collaboration.completed:${c.id}`,
     });
   });
@@ -363,7 +363,7 @@ export async function simulateFunding(
 ) {
   const role = actor.role;
   if (role !== "professional" && role !== "company") {
-    throw new DomainError("FORBIDDEN", "Le financement est ouvert aux professionnels et aux entreprises.");
+    throw new DomainError("FORBIDDEN", "Funding is open to professionals and companies.");
   }
   try {
     return await db.transaction(async (tx) => {
@@ -371,15 +371,15 @@ export async function simulateFunding(
       const [prior] = await tx.select().from(fundings).where(eq(fundings.idempotencyKey, input.idempotencyKey)).limit(1);
       if (prior) {
         if (prior.funderId !== actor.id || prior.missionId !== input.missionId) {
-          throw new DomainError("CONFLICT", "Requête de financement invalide.");
+          throw new DomainError("CONFLICT", "Invalid funding request.");
         }
         return { fundingId: prior.id, replayed: true, secured: false };
       }
 
       // Row lock on the mission serializes concurrent funders: no overshoot possible.
       const [m] = await tx.select().from(missions).where(eq(missions.id, input.missionId)).limit(1).for("update");
-      if (!m) throw new DomainError("NOT_FOUND", "Mission introuvable.");
-      if (!fundingOpen(m) || !m.budgetCents) throw new DomainError("FUNDING_CLOSED", "Cette mission n’accepte plus de financement.");
+      if (!m) throw new DomainError("NOT_FOUND", "Mission not found.");
+      if (!fundingOpen(m) || !m.budgetCents) throw new DomainError("FUNDING_CLOSED", "This mission no longer accepts funding.");
 
       const [{ confirmed }] = await tx
         .select({ confirmed: sql<number>`coalesce(sum(${fundings.amountCents}), 0)`.mapWith(Number) })
@@ -390,15 +390,15 @@ export async function simulateFunding(
       if (!check.ok) {
         const msg =
           check.code === "AMOUNT_INVALID"
-            ? "Le montant doit être positif."
-            : `Le montant dépasse le reste à financer (${(check.remaining / 100).toLocaleString("fr-FR")} €).`;
+            ? "The amount must be positive."
+            : `The amount exceeds the remaining amount to fund (€${(check.remaining / 100).toLocaleString("en-IE")}).`;
         throw new DomainError(check.code, msg);
       }
 
       let companyId: string | null = null;
       if (actor.role === "company") {
         const [org] = await tx.select({ id: organizations.id }).from(organizations).where(eq(organizations.ownerId, actor.id)).limit(1);
-        if (!org) throw new DomainError("FORBIDDEN", "Aucune entreprise liée à ce compte.");
+        if (!org) throw new DomainError("FORBIDDEN", "No company is linked to this account.");
         companyId = org.id;
       }
 
@@ -427,7 +427,7 @@ export async function simulateFunding(
           await notify(tx, {
             userId,
             type: "mission.funded",
-            title: `« ${m.title} » est financée à 100 % : les candidatures sont ouvertes`,
+            title: `“${m.title}” is 100% funded: applications are open`,
             href: `/missions/${m.id}`,
             dedupeKey: `mission.funded:${m.id}:${userId}`,
           });

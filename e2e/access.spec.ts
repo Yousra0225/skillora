@@ -1,22 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { ACCOUNTS, login } from "./helpers";
 
-test("G — accès : catalogues présentés hors connexion, annuaire talents réservé aux plans Connect/Impact", async ({ page }) => {
-  for (const path of ["/missions", "/prestations", "/associations", "/talents"]) {
+test("G — access: catalogues are presented when signed out, talent directory reserved for Connect/Impact plans", async ({ page }) => {
+  for (const path of ["/missions", "/services", "/associations", "/talents"]) {
     await page.goto(path);
-    await expect(page.getByText("Contenu accessible après inscription")).toBeVisible();
+    await expect(page.getByText("Available after signing up")).toBeVisible();
   }
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Tarifs" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pricing" })).toBeVisible();
   await expect(page.locator('a[href^="/missions/"]')).toHaveCount(0);
 
   await login(page, ACCOUNTS.company); // Discover
   await page.goto("/talents");
-  await expect(page.getByText("réservé aux entreprises abonnées Connect ou Impact")).toBeVisible();
-  await page.getByRole("button", { name: "Déconnexion" }).click();
+  await expect(page.getByText("Reserved for companies on the Connect or Impact plan")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
 
   await login(page, ACCOUNTS.companyConnect);
   await page.goto("/talents");
-  await expect(page.getByText("Annuaire · plan Connect")).toBeVisible();
+  await expect(page.getByText("Directory · Connect plan")).toBeVisible();
   await expect(page.locator('a[href^="/talents/"]').first()).toBeVisible();
 });

@@ -17,20 +17,20 @@ export function ApplyForm({ missionId }: { missionId: string }) {
         as="textarea"
         name="message"
         label="Motivation"
-        hint="Ce que vous proposez, votre expérience utile (30 caractères minimum)."
+        hint="What you offer and your relevant experience (at least 30 characters)."
         required
         errors={state.fieldErrors?.message}
       />
-      <Field name="availability" label="Disponibilité" placeholder="Ex. 5 h/semaine, à partir du 12 janvier" required errors={state.fieldErrors?.availability} />
-      <Field name="portfolioUrl" label="Lien vers une réalisation" type="url" placeholder="https://" errors={state.fieldErrors?.portfolioUrl} />
+      <Field name="availability" label="Availability" placeholder="e.g. 5 h/week, starting 12 January" required errors={state.fieldErrors?.availability} />
+      <Field name="portfolioUrl" label="Link to past work" type="url" placeholder="https://" errors={state.fieldErrors?.portfolioUrl} />
       <div className="field">
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" name="acceptTerms" className="mt-1 h-4 w-4 accent-[#dc2626]" aria-describedby="f-acceptTerms-err" />
-          J’ai lu les livrables attendus et j’accepte les conditions de la mission.
+          I have read the expected deliverables and accept the mission terms.
         </label>
         <FieldError id="f-acceptTerms-err" errors={state.fieldErrors?.acceptTerms} />
       </div>
-      <SubmitButton pendingLabel="Envoi…">Envoyer ma candidature</SubmitButton>
+      <SubmitButton pendingLabel="Sending…">Send my application</SubmitButton>
     </form>
   );
 }
@@ -60,23 +60,23 @@ export function FundForm({
   const remaining = remainingCents / 100;
   const n = Number(amount.replace(",", "."));
   const fee = Number.isFinite(n) && n > 0 ? Math.round(n * feeBps) / 10000 : 0;
-  const fmt = (v: number) => v.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+  const fmt = (v: number) => v.toLocaleString("en-IE", { style: "currency", currency: "EUR" });
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <p className="notice">
-        <strong>{SIMULATION_NOTICE}.</strong> Aucun moyen de paiement n’est demandé, aucun argent n’est collecté.
+        <strong>{SIMULATION_NOTICE}.</strong> No payment method is requested and no money is collected.
       </p>
       <FormAlert state={state} />
       <input type="hidden" name="missionId" value={missionId} />
       <input type="hidden" name="idempotencyKey" value={key} />
       <Field
         name="amountEuros"
-        label="Montant affecté à la mission (€)"
+        label="Amount allocated to the mission (€)"
         inputMode="decimal"
         value={amount}
         onChange={(e) => setAmount(e.currentTarget.value)}
-        hint={`Reste à financer : ${fmt(remaining)}. Le montant ne peut pas dépasser ce reste.`}
+        hint={`Left to fund: ${fmt(remaining)}. The amount cannot exceed what is left.`}
         required
         errors={state.fieldErrors?.amountEuros}
       />
@@ -85,25 +85,25 @@ export function FundForm({
           const v = Math.max(1, Math.round(remaining * p));
           return (
             <button key={p} type="button" className="btn btn-outline btn-sm" onClick={() => setAmount(String(p === 1 ? remaining : v))}>
-              {p === 1 ? `Compléter (${fmt(remaining)})` : fmt(v)}
+              {p === 1 ? `Complete (${fmt(remaining)})` : fmt(v)}
             </button>
           );
         })}
       </div>
       <dl className="num grid grid-cols-2 gap-1 border-t border-line pt-3 text-sm">
-        <dt className="text-fg-2">Affecté à la mission</dt>
+        <dt className="text-fg-2">Allocated to the mission</dt>
         <dd className="text-right">{fmt(Number.isFinite(n) && n > 0 ? n : 0)}</dd>
-        <dt className="text-fg-2">Frais de coordination ({feeBps / 100} %)</dt>
+        <dt className="text-fg-2">Coordination fee ({feeBps / 100}%)</dt>
         <dd className="text-right">{fmt(fee)}</dd>
       </dl>
       {allowAnonymous ? (
         <label className="flex items-center gap-3 text-sm">
           <input type="checkbox" name="isAnonymous" className="h-4 w-4 accent-[#dc2626]" />
-          Apparaître comme « Donateur anonyme » dans l’historique public
+          Appear as “Anonymous donor” in the public history
         </label>
       ) : null}
-      <SubmitButton pendingLabel="Simulation en cours…">Simuler le financement</SubmitButton>
-      <p className="text-xs text-fg-2">Aucun avantage fiscal n’est garanti. Seuls les financements confirmés comptent.</p>
+      <SubmitButton pendingLabel="Simulating…">Simulate funding</SubmitButton>
+      <p className="text-xs text-fg-2">No tax benefit is guaranteed. Only confirmed funding counts.</p>
     </form>
   );
 }

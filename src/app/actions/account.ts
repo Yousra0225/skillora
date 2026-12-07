@@ -6,7 +6,7 @@ import { fail, toState, type ActionState } from "@/lib/result";
 import { fieldErrorsOf, organizationSchema, professionalProfileSchema, recommendationDecisionSchema } from "@/lib/validation";
 import { changePlan, decideRecommendation, markNotificationsRead, saveOrganization, saveProfessionalProfile } from "@/server/account";
 
-const INVALID = "Certains champs sont à corriger.";
+const INVALID = "Some fields need to be corrected.";
 
 export async function saveProfileAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireUser();
@@ -32,9 +32,9 @@ export async function saveProfileAction(_prev: ActionState, fd: FormData): Promi
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace/profil");
+  revalidatePath("/dashboard/profile");
   revalidatePath(`/talents/${actor.id}`);
-  return { ok: true, message: "Profil enregistré." };
+  return { ok: true, message: "Profile saved." };
 }
 
 export async function saveOrganizationAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -56,21 +56,21 @@ export async function saveOrganizationAction(_prev: ActionState, fd: FormData): 
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace/profil");
-  return { ok: true, message: "Profil de l’organisation enregistré." };
+  revalidatePath("/dashboard/profile");
+  return { ok: true, message: "Organization profile saved." };
 }
 
 export async function changePlanAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireUser();
   try {
     const r = await changePlan(actor, String(fd.get("plan") ?? ""));
-    revalidatePath("/espace", "layout");
+    revalidatePath("/dashboard", "layout");
     const down = r.to.monthlyCents < r.from.monthlyCents;
     return {
       ok: true,
       message: down
-        ? `Plan ${r.to.name} activé (simulation). Vos données et collaborations sont conservées ; les nouvelles créations au-delà des quotas sont bloquées.`
-        : `Plan ${r.to.name} activé (simulation, aucun prélèvement).`,
+        ? `${r.to.name} plan activated (simulation). Your data and collaborations are kept; new items beyond the quotas are blocked.`
+        : `${r.to.name} plan activated (simulation, no charge).`,
     };
   } catch (e) {
     return toState(e);
@@ -90,15 +90,15 @@ export async function decideRecommendationAction(_prev: ActionState, fd: FormDat
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace", "layout");
+  revalidatePath("/dashboard", "layout");
   return {
     ok: true,
-    message: parsed.data.decision === "approve" ? "Recommandation publiée sur le profil du professionnel." : "Recommandation déclinée.",
+    message: parsed.data.decision === "approve" ? "Recommendation published on the professional's profile." : "Recommendation declined.",
   };
 }
 
 export async function markReadAction(id: string | "all") {
   const actor = await requireUser();
   await markNotificationsRead(actor, id);
-  revalidatePath("/espace", "layout");
+  revalidatePath("/dashboard", "layout");
 }

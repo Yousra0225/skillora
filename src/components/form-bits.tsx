@@ -5,7 +5,7 @@ import type { ActionState } from "@/lib/result";
 
 export function SubmitButton({
   children,
-  pendingLabel = "Envoi…",
+  pendingLabel = "Sending…",
   className = "btn btn-primary",
   name,
   value,
@@ -74,7 +74,7 @@ export function Field({
     <div className="field">
       <label htmlFor={id} className="label">
         {label}
-        {rest.required ? <span className="text-fg-2"> (requis)</span> : null}
+        {rest.required ? <span className="text-fg-2"> (required)</span> : null}
       </label>
       {hint ? (
         <span id={`${id}-hint`} className="hint">

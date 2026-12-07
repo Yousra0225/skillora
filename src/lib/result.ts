@@ -25,5 +25,5 @@ export class DomainError extends Error {
 export function toState(e: unknown): ActionState {
   if (e instanceof DomainError) return fail(e.code, e.message);
   console.error("[action] unexpected error", e);
-  return fail("INTERNAL", "Une erreur est survenue. Réessayez dans un instant.");
+  return fail("INTERNAL", "Something went wrong. Please try again in a moment.");
 }
