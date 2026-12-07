@@ -15,24 +15,24 @@ export function SignInForm({ next }: { next?: string }) {
       <Field name="email" label="Email" type="email" autoComplete="email" required errors={state.fieldErrors?.email} />
       <Field
         name="password"
-        label="Mot de passe"
+        label="Password"
         type="password"
         autoComplete="current-password"
         required
         errors={state.fieldErrors?.password}
       />
-      <SubmitButton pendingLabel="Connexion…">Se connecter</SubmitButton>
+      <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
       <p className="text-sm text-fg-2">
-        Mot de passe oublié : la récupération par email n’est pas disponible dans cette démo (aucun service d’email configuré).
+        Forgot your password? Email recovery is not available in this demo (no email service is configured).
       </p>
     </form>
   );
 }
 
 const ROLES = [
-  { value: "professional", label: "Professionnel·le", desc: "J’offre mes compétences, je construis un portfolio vérifié, je peux aussi financer." },
-  { value: "association", label: "Association", desc: "Je publie des besoins, je reçois des prestations et je valide les livrables." },
-  { value: "company", label: "Entreprise", desc: "Je finance des missions et je découvre des talents engagés." },
+  { value: "professional", label: "Professional", desc: "I donate my skills, build a verified portfolio, and can also fund missions." },
+  { value: "association", label: "Non-profit", desc: "I post needs, receive donated services and approve deliverables." },
+  { value: "company", label: "Company", desc: "I fund missions and discover committed talent." },
 ] as const;
 
 export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
@@ -43,7 +43,7 @@ export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
     <form action={action} className="flex flex-col gap-6" noValidate>
       <FormAlert state={state} />
       <fieldset className="field">
-        <legend className="label mb-2">Type de compte (requis)</legend>
+        <legend className="label mb-2">Account type (required)</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {ROLES.map((r) => (
             <label key={r.value} className="choice !items-start !p-3 flex-col">
@@ -59,7 +59,7 @@ export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
       </fieldset>
       <Field
         name="name"
-        label={isOrg ? "Votre nom (représentant·e)" : "Nom affiché"}
+        label={isOrg ? "Your name (representative)" : "Display name"}
         autoComplete="name"
         required
         errors={state.fieldErrors?.name}
@@ -67,7 +67,7 @@ export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
       {isOrg ? (
         <Field
           name="orgName"
-          label={role === "association" ? "Nom de l’association" : "Nom de l’entreprise"}
+          label={role === "association" ? "Non-profit name" : "Company name"}
           required
           errors={state.fieldErrors?.orgName}
         />
@@ -75,10 +75,10 @@ export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
       <Field name="email" label="Email" type="email" autoComplete="email" required errors={state.fieldErrors?.email} />
       <Field
         name="password"
-        label="Mot de passe"
+        label="Password"
         type="password"
         autoComplete="new-password"
-        hint="12 caractères minimum. Un gestionnaire de mots de passe est bienvenu."
+        hint="At least 12 characters. Using a password manager is encouraged."
         required
         errors={state.fieldErrors?.password}
       />
@@ -86,13 +86,13 @@ export function SignUpForm({ defaultRole }: { defaultRole?: string }) {
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" name="terms" className="mt-1 h-4 w-4 accent-[#dc2626]" aria-describedby="f-terms-err" />
           <span>
-            J’accepte les <Link href="/legal" className="link">conditions d’utilisation et la politique de confidentialité</Link>{" "}
-            (démo). Aucune communication marketing n’est envoyée.
+            I accept the <Link href="/legal" className="link">terms of use and privacy policy</Link>{" "}
+            (demo). No marketing emails are sent.
           </span>
         </label>
         <FieldError id="f-terms-err" errors={state.fieldErrors?.terms} />
       </div>
-      <SubmitButton pendingLabel="Création du compte…">Créer mon compte</SubmitButton>
+      <SubmitButton pendingLabel="Creating account…">Create my account</SubmitButton>
     </form>
   );
 }

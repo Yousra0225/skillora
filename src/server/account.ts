@@ -27,7 +27,7 @@ export type ProfileInput = {
 
 /** PROF-01 with plan quotas enforced server-side (AC03). */
 export async function saveProfessionalProfile(actor: CurrentUser, input: ProfileInput) {
-  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Action réservée aux professionnels.");
+  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Only professionals can do this.");
   return db.transaction(async (tx) => {
     const plan = await currentPlan(tx, actor);
     const categories = [input.category, ...input.extraCategories.filter((c) => c !== input.category)];
@@ -35,15 +35,15 @@ export async function saveProfessionalProfile(actor: CurrentUser, input: Profile
     if (unique.length > plan.limits.categories) {
       throw new DomainError(
         "QUOTA_EXCEEDED",
-        `Votre plan ${plan.name} permet ${plan.limits.categories} catégorie${plan.limits.categories > 1 ? "s" : ""} métier.`,
+        `Your ${plan.name} plan allows ${plan.limits.categories} professional categor${plan.limits.categories > 1 ? "ies" : "y"}.`,
       );
     }
     const skills = [...new Set(input.skills)];
     if (skills.length > plan.limits.skills) {
-      throw new DomainError("QUOTA_EXCEEDED", `Votre plan ${plan.name} permet ${plan.limits.skills} compétences.`);
+      throw new DomainError("QUOTA_EXCEEDED", `Your ${plan.name} plan allows ${plan.limits.skills} skills.`);
     }
     if (!skills.every((s) => unique.some((c) => isSkillInCategory(c, s)))) {
-      throw new DomainError("VALIDATION", "Chaque compétence doit appartenir à l’une de vos catégories.");
+      throw new DomainError("VALIDATION", "Each skill must belong to one of your categories.");
     }
     const values = {
       title: input.title,
@@ -82,7 +82,7 @@ export type OrganizationInput = {
 };
 
 export async function saveOrganization(actor: CurrentUser, input: OrganizationInput) {
-  if (actor.role === "professional") throw new DomainError("FORBIDDEN", "Action réservée aux organisations.");
+  if (actor.role === "professional") throw new DomainError("FORBIDDEN", "Only organizations can do this.");
   return db.transaction(async (tx) => {
     const org = await ownOrganization(tx, actor, actor.role as "association" | "company");
     await tx.update(organizations).set(input).where(eq(organizations.id, org.id));
@@ -92,10 +92,10 @@ export async function saveOrganization(actor: CurrentUser, input: OrganizationIn
 
 /** SUB-01: simulated plan change, journaled. Never accepts prices from the client. */
 export async function changePlan(actor: CurrentUser, planId: string) {
-  if (!isPlanForRole(planId, actor.role)) throw new DomainError("VALIDATION", "Ce plan n’est pas disponible pour votre compte.");
+  if (!isPlanForRole(planId, actor.role)) throw new DomainError("VALIDATION", "This plan is not available for your account.");
   return db.transaction(async (tx) => {
     const before = await currentPlan(tx, actor);
-    if (before.id === planId) throw new DomainError("CONFLICT", "C’est déjà votre plan actuel.");
+    if (before.id === planId) throw new DomainError("CONFLICT", "This is already your current plan.");
     const now = new Date();
     const renewsAt = PLANS[planId].monthlyCents > 0 ? new Date(now.getTime() + 30 * 24 * 3600 * 1000) : null;
     await tx
@@ -109,8 +109,8 @@ export async function changePlan(actor: CurrentUser, planId: string) {
     await notify(tx, {
       userId: actor.id,
       type: "subscription.changed",
-      title: `Plan ${PLANS[planId].name} activé (simulation, aucun prélèvement)`,
-      href: "/espace/abonnement",
+      title: `${PLANS[planId].name} plan activated (simulation, no charge)`,
+      href: "/dashboard/subscription",
       dedupeKey: `subscription.changed:${actor.id}:${now.getTime()}`,
     });
     return { from: before, to: PLANS[planId] };
@@ -125,17 +125,19 @@ export async function decideRecommendation(
   return db.transaction(async (tx) => {
     const org = await ownOrganization(tx, actor, "association");
     const [r] = await tx.select().from(recommendations).where(eq(recommendations.id, input.recommendationId)).limit(1).for("update");
-    if (!r || r.associationId !== org.id) throw new DomainError("NOT_FOUND", "Recommandation introuvable.");
-    if (r.status !== "proposed") throw new DomainError("CONFLICT", "Cette recommandation a déjà été traitée.");
+    if (!r || r.associationId !== org.id) throw new DomainError("NOT_FOUND", "Recommendation not found.");
+    if (r.status !== "proposed") throw new DomainError("CONFLICT", "This recommendation has already been handled.");
     if (input.decision === "approve") {
       const text = (input.text ?? "").trim();
-      if (text.length < 40) throw new DomainError("VALIDATION", "Rédigez au moins 40 caractères avant d’approuver.");
-      if (text.includes("[À compléter")) throw new DomainError("VALIDATION", "Remplacez le passage « À compléter » avant d’approuver.");
+      if (text.length < 40) throw new DomainError("VALIDATION", "Write at least 40 characters before approving.");
+      // "[À compléter" is the placeholder of drafts created before the English translation.
+      if (text.includes("[To be completed") || text.includes("[À compléter"))
+        throw new DomainError("VALIDATION", "Replace the “To be completed” placeholder before approving.");
       await tx.update(recommendations).set({ status: "approved", text, decidedAt: new Date() }).where(eq(recommendations.id, r.id));
       await notify(tx, {
         userId: r.professionalId,
         type: "recommendation.approved",
-        title: `${org.name} a publié une recommandation sur votre travail`,
+        title: `${org.name} published a recommendation about your work`,
         href: `/talents/${r.professionalId}`,
         dedupeKey: `recommendation.approved:${r.id}`,
       });

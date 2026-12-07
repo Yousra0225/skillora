@@ -25,7 +25,7 @@ export function Pagination({
     <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-4">
       {page > 1 ? (
         <Link href={href(page - 1)} className="btn btn-outline btn-sm" rel="prev">
-          <ChevronLeft size={16} aria-hidden="true" /> Précédent
+          <ChevronLeft size={16} aria-hidden="true" /> Previous
         </Link>
       ) : (
         <span />
@@ -35,7 +35,7 @@ export function Pagination({
       </p>
       {page < pages ? (
         <Link href={href(page + 1)} className="btn btn-outline btn-sm" rel="next">
-          Suivant <ChevronRight size={16} aria-hidden="true" />
+          Next <ChevronRight size={16} aria-hidden="true" />
         </Link>
       ) : (
         <span />

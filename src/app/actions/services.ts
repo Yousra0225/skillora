@@ -7,7 +7,7 @@ import { fail, toState, type ActionState } from "@/lib/result";
 import { fieldErrorsOf, offerSchema, requestDecisionSchema, serviceRequestSchema } from "@/lib/validation";
 import { createOffer, decideRequest, requestService, setOfferStatus, withdrawRequest } from "@/server/services";
 
-const INVALID = "Certains champs sont à corriger.";
+const INVALID = "Some fields need to be corrected.";
 
 export async function createOfferAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireUser();
@@ -33,8 +33,8 @@ export async function createOfferAction(_prev: ActionState, fd: FormData): Promi
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/prestations");
-  redirect("/espace/prestations?cree=1");
+  revalidatePath("/services");
+  redirect("/dashboard/services?created=1");
 }
 
 export async function setOfferStatusAction(offerId: string, status: "published" | "paused" | "archived"): Promise<ActionState> {
@@ -44,9 +44,9 @@ export async function setOfferStatusAction(offerId: string, status: "published" 
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace/prestations");
-  revalidatePath("/prestations");
-  const msg = { published: "Prestation publiée.", paused: "Prestation mise en pause.", archived: "Prestation archivée." }[status];
+  revalidatePath("/dashboard/services");
+  revalidatePath("/services");
+  const msg = { published: "Service published.", paused: "Service paused.", archived: "Service archived." }[status];
   return { ok: true, message: msg };
 }
 
@@ -63,8 +63,8 @@ export async function requestServiceAction(_prev: ActionState, fd: FormData): Pr
   } catch (e) {
     return toState(e);
   }
-  revalidatePath(`/prestations/${parsed.data.offerId}`);
-  return { ok: true, message: "Demande envoyée. Le professionnel a été notifié." };
+  revalidatePath(`/services/${parsed.data.offerId}`);
+  return { ok: true, message: "Request sent. The professional has been notified." };
 }
 
 export async function decideRequestAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -81,9 +81,9 @@ export async function decideRequestAction(_prev: ActionState, fd: FormData): Pro
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace/demandes");
-  if (collaborationId) redirect(`/espace/collaborations/${collaborationId}`);
-  return { ok: true, message: "Demande déclinée. L’association a été notifiée." };
+  revalidatePath("/dashboard/requests");
+  if (collaborationId) redirect(`/dashboard/collaborations/${collaborationId}`);
+  return { ok: true, message: "Request declined. The non-profit has been notified." };
 }
 
 export async function withdrawRequestAction(requestId: string): Promise<ActionState> {
@@ -93,6 +93,6 @@ export async function withdrawRequestAction(requestId: string): Promise<ActionSt
   } catch (e) {
     return toState(e);
   }
-  revalidatePath("/espace/demandes");
-  return { ok: true, message: "Demande retirée." };
+  revalidatePath("/dashboard/requests");
+  return { ok: true, message: "Request withdrawn." };
 }

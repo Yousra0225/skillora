@@ -6,14 +6,14 @@ import { unreadCount } from "@/server/queries";
 import { Logo } from "./ui/logo";
 import { MobileNav } from "./mobile-nav";
 
-export const ROLE_LABEL = { professional: "Professionnel", association: "Association", company: "Entreprise" } as const;
+export const ROLE_LABEL = { professional: "Professional", association: "Non-profit", company: "Company" } as const;
 
 export const PUBLIC_NAV = [
   { href: "/missions", label: "Missions" },
-  { href: "/prestations", label: "Prestations" },
+  { href: "/services", label: "Services" },
   { href: "/talents", label: "Talents" },
-  { href: "/associations", label: "Associations" },
-  { href: "/tarifs", label: "Tarifs" },
+  { href: "/associations", label: "Non-profits" },
+  { href: "/pricing", label: "Pricing" },
 ];
 
 export async function SiteHeader() {
@@ -23,7 +23,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-none">
       <div className="container-x flex h-16 items-center gap-6">
         <Logo />
-        <nav aria-label="Navigation principale" className="hidden lg:block">
+        <nav aria-label="Main navigation" className="hidden lg:block">
           <ul className="flex gap-1 text-[0.92rem]">
             {PUBLIC_NAV.map((l) => (
               <li key={l.href}>
@@ -38,9 +38,9 @@ export async function SiteHeader() {
           {user ? (
             <>
               <Link
-                href="/espace/notifications"
+                href="/dashboard/notifications"
                 className="btn btn-ghost btn-sm relative"
-                aria-label={unread ? `Notifications, ${unread} non lues` : "Notifications"}
+                aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
               >
                 <Bell size={18} aria-hidden="true" />
                 {unread ? (
@@ -49,22 +49,22 @@ export async function SiteHeader() {
                   </span>
                 ) : null}
               </Link>
-              <Link href="/espace" className="btn btn-outline btn-sm">
-                Mon espace
+              <Link href="/dashboard" className="btn btn-outline btn-sm">
+                My dashboard
               </Link>
               <form action={signOutAction}>
                 <button type="submit" className="btn btn-ghost btn-sm">
-                  Déconnexion
+                  Sign out
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/connexion" className="btn btn-ghost btn-sm">
-                Connexion
+              <Link href="/sign-in" className="btn btn-ghost btn-sm">
+                Sign in
               </Link>
-              <Link href="/inscription" className="btn btn-primary btn-sm">
-                Rejoindre
+              <Link href="/sign-up" className="btn btn-primary btn-sm">
+                Join
               </Link>
             </>
           )}

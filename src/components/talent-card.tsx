@@ -50,7 +50,7 @@ export function TalentCard({ t }: { t: TalentRow }) {
         {t.level ? ` · ${LEVELS[t.level as keyof typeof LEVELS]}` : ""}
         {t.city ? ` · ${t.city}` : ""}
       </p>
-      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Compétences">
+      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills">
         {t.skills.slice(0, 4).map((s) => (
           <li key={s} className="tag">
             {skillLabel(s)}
@@ -58,7 +58,7 @@ export function TalentCard({ t }: { t: TalentRow }) {
         ))}
       </ul>
       <p className="num mt-auto border-t border-line pt-3 text-sm">
-        <strong>{t.completed}</strong> <span className="text-fg-2">mission{t.completed > 1 ? "s" : ""} validée{t.completed > 1 ? "s" : ""}</span>
+        <strong>{t.completed}</strong> <span className="text-fg-2">approved mission{t.completed > 1 ? "s" : ""}</span>
       </p>
     </article>
   );

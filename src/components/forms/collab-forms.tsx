@@ -12,9 +12,9 @@ export function DeliverableForm({ collaborationId, version }: { collaborationId:
     <form action={action} className="flex flex-col gap-4" noValidate>
       <FormAlert state={state} />
       <input type="hidden" name="collaborationId" value={collaborationId} />
-      <Field name="url" label={`Lien du livrable (version ${version})`} type="url" placeholder="https://" hint="Lien HTTPS vers le fichier ou le dossier partagé. Aucun fichier n’est téléversé sur la plateforme." required errors={state.fieldErrors?.url} />
-      <Field as="textarea" name="note" label="Commentaire" hint="Ce qui a été fait, ce qui reste à savoir." errors={state.fieldErrors?.note} />
-      <SubmitButton pendingLabel="Dépôt…">Déposer le livrable</SubmitButton>
+      <Field name="url" label={`Deliverable link (version ${version})`} type="url" placeholder="https://" hint="HTTPS link to the shared file or folder. No files are uploaded to the platform." required errors={state.fieldErrors?.url} />
+      <Field as="textarea" name="note" label="Comment" hint="What was done and anything else worth knowing." errors={state.fieldErrors?.note} />
+      <SubmitButton pendingLabel="Submitting…">Submit deliverable</SubmitButton>
     </form>
   );
 }
@@ -25,8 +25,8 @@ export function RevisionForm({ collaborationId }: { collaborationId: string }) {
     <form action={action} className="flex flex-col gap-4" noValidate>
       <FormAlert state={state} />
       <input type="hidden" name="collaborationId" value={collaborationId} />
-      <Field as="textarea" name="feedback" label="Correction demandée" hint="Motivez précisément ce qui doit changer (10 caractères minimum)." required errors={state.fieldErrors?.feedback} />
-      <SubmitButton className="btn btn-outline" pendingLabel="Envoi…">Demander une correction</SubmitButton>
+      <Field as="textarea" name="feedback" label="Requested revision" hint="Explain precisely what needs to change (at least 10 characters)." required errors={state.fieldErrors?.feedback} />
+      <SubmitButton className="btn btn-outline" pendingLabel="Sending…">Request a revision</SubmitButton>
     </form>
   );
 }
@@ -41,15 +41,15 @@ export function RecommendationForm({ recommendationId, draft }: { recommendation
       <Field
         as="textarea"
         name="text"
-        label="Texte de la recommandation"
-        hint="Brouillon factuel généré à partir de la collaboration. Remplacez le passage entre crochets par votre propre appréciation : rien n’est publié sans votre approbation."
+        label="Recommendation text"
+        hint="Factual draft generated from the collaboration. Replace the bracketed passage with your own assessment: nothing is published without your approval."
         defaultValue={draft}
         rows={6}
         errors={state.fieldErrors?.text}
       />
       <div className="flex flex-wrap gap-3">
-        <SubmitButton name="decision" value="approve" pendingLabel="Publication…">Approuver et publier</SubmitButton>
-        <SubmitButton name="decision" value="decline" className="btn btn-ghost" pendingLabel="…">Ne pas recommander</SubmitButton>
+        <SubmitButton name="decision" value="approve" pendingLabel="Publishing…">Approve and publish</SubmitButton>
+        <SubmitButton name="decision" value="decline" className="btn btn-ghost" pendingLabel="…">Don’t recommend</SubmitButton>
       </div>
     </form>
   );

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
 import { isUuid } from "@/lib/ids";
-import { dateFr, eur } from "@/lib/format";
+import { formatDate, eur } from "@/lib/format";
 import { CATEGORIES, CAUSES, LEVELS, LOCATION_MODES, skillLabel } from "@/lib/taxonomy";
 import { applicationsOpen, fundingOpen } from "@/server/rules";
 import { getApplicationOf, getMissionDetail, getPublicFunders } from "@/server/queries";
@@ -19,9 +19,9 @@ import { ApplicationStatus, KindStatus, LifecycleStatus, VerificationStatus } fr
 
 export async function generateMetadata({ params }: PageProps<"/missions/[id]">): Promise<Metadata> {
   const { id } = await params;
-  if (!isUuid(id)) return { title: "Mission introuvable" };
+  if (!isUuid(id)) return { title: "Mission not found" };
   const row = await getMissionDetail(id);
-  return { title: row ? row.mission.title : "Mission introuvable" };
+  return { title: row ? row.mission.title : "Mission not found" };
 }
 
 export default async function MissionPage({ params }: PageProps<"/missions/[id]">) {
@@ -31,11 +31,11 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
     return (
       <Gate
         index="Mission"
-        title="Connectez-vous pour voir cette mission"
-        intro="Le détail des missions (contexte, livrables, financement, candidature) est réservé aux membres de Skillora. L’inscription est gratuite."
-        points={["Candidater en tant que professionnel", "Financer en tant qu’entreprise ou particulier", "Suivre l’avancement jusqu’à la validation"]}
+        title="Sign in to see this mission"
+        intro="Mission details (context, deliverables, funding, applications) are reserved for Skillora members. Signing up is free."
+        points={["Apply as a professional", "Fund as a company or an individual", "Track progress until approval"]}
         image="/images/benevoles.jpg"
-        imageAlt="Bénévoles d’une association en action"
+        imageAlt="Non-profit volunteers in action"
         next={`/missions/${id}`}
       />
     );
@@ -70,8 +70,8 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
           </div>
           <h1 className="mt-5 text-3xl sm:text-5xl">{m.title}</h1>
           <p className="mt-3 text-fg-2">
-            par{" "}
-            <Link href={`/organisations/${a.id}`} className="link">
+            by{" "}
+            <Link href={`/organizations/${a.id}`} className="link">
               {a.name}
             </Link>
           </p>
@@ -79,14 +79,14 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
 
           <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-line bg-line sm:grid-cols-4">
             {[
-              ["Catégorie", CATEGORIES[m.category as keyof typeof CATEGORIES] ?? m.category],
+              ["Category", CATEGORIES[m.category as keyof typeof CATEGORIES] ?? m.category],
               ["Cause", CAUSES[m.cause as keyof typeof CAUSES] ?? m.cause],
-              ["Niveau", LEVELS[m.level as keyof typeof LEVELS] ?? m.level],
-              ["Modalité", `${LOCATION_MODES[m.locationMode as keyof typeof LOCATION_MODES] ?? m.locationMode}${m.city ? ` · ${m.city}` : ""}`],
-              ["Charge", `${m.estimatedHours} h`],
-              ["Durée", `${m.durationWeeks} sem.`],
-              ["Candidatures jusqu’au", dateFr(m.applicationDeadline)],
-              ["Rémunération", m.type === "paid" && m.budgetCents ? eur(m.budgetCents) : "Bénévole"],
+              ["Level", LEVELS[m.level as keyof typeof LEVELS] ?? m.level],
+              ["Work mode", `${LOCATION_MODES[m.locationMode as keyof typeof LOCATION_MODES] ?? m.locationMode}${m.city ? ` · ${m.city}` : ""}`],
+              ["Workload", `${m.estimatedHours} h`],
+              ["Duration", `${m.durationWeeks} wk`],
+              ["Applications until", formatDate(m.applicationDeadline)],
+              ["Compensation", m.type === "paid" && m.budgetCents ? eur(m.budgetCents) : "Pro bono"],
             ].map(([k, v]) => (
               <div key={k} className="bg-bg p-4">
                 <dt className="eyebrow">{k}</dt>
@@ -96,21 +96,21 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
           </dl>
 
           <section className="mt-10" aria-labelledby="ctx">
-            <h2 id="ctx" className="text-xl">Contexte</h2>
+            <h2 id="ctx" className="text-xl">Context</h2>
             <p className="mt-3 whitespace-pre-line text-fg/90">{m.context}</p>
           </section>
           <section className="mt-8" aria-labelledby="livr">
-            <h2 id="livr" className="text-xl">Livrables attendus</h2>
+            <h2 id="livr" className="text-xl">Expected deliverables</h2>
             <p className="mt-3 whitespace-pre-line text-fg/90">{m.deliverables}</p>
           </section>
           {m.successCriteria ? (
             <section className="mt-8" aria-labelledby="crit">
-              <h2 id="crit" className="text-xl">Critères de réussite</h2>
+              <h2 id="crit" className="text-xl">Success criteria</h2>
               <p className="mt-3 whitespace-pre-line text-fg/90">{m.successCriteria}</p>
             </section>
           ) : null}
           <section className="mt-8" aria-labelledby="comp">
-            <h2 id="comp" className="text-xl">Compétences</h2>
+            <h2 id="comp" className="text-xl">Skills</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {m.skills.map((s) => (
                 <li key={s} className="tag">{skillLabel(s)}</li>
@@ -124,53 +124,53 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
               <VerificationStatus status={a.verification} />
             </div>
             {a.description ? <p className="mt-2 line-clamp-4 text-sm text-fg-2">{a.description}</p> : null}
-            <Link href={`/organisations/${a.id}`} className="link mt-3 inline-block text-sm">Voir le profil de l’association</Link>
+            <Link href={`/organizations/${a.id}`} className="link mt-3 inline-block text-sm">View the non-profit’s profile</Link>
           </section>
         </article>
 
-        {/* ── Colonne d’action ─────────────────────────── */}
+        {/* ── Action column ─────────────────────────── */}
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           {m.type === "paid" && m.budgetCents ? (
             <section className="panel p-5" aria-labelledby="fin">
-              <h2 id="fin" className="eyebrow">Financement</h2>
+              <h2 id="fin" className="eyebrow">Funding</h2>
               <div className="mt-3">
                 <FundingGauge funded={fundedCents} budget={m.budgetCents} />
               </div>
-              {m.fundingDeadline ? <p className="mt-2 text-sm text-fg-2">Collecte jusqu’au {dateFr(m.fundingDeadline)}</p> : null}
-              {m.fundingStatus === "secured" ? <p className="mt-3 text-sm text-success">● Budget sécurisé à 100 %.</p> : null}
+              {m.fundingDeadline ? <p className="mt-2 text-sm text-fg-2">Fundraising until {formatDate(m.fundingDeadline)}</p> : null}
+              {m.fundingStatus === "secured" ? <p className="mt-3 text-sm text-success">● Budget 100% secured.</p> : null}
             </section>
           ) : null}
 
           {isOwner ? (
             <section className="panel p-5">
-              <p className="text-sm text-fg-2">Vous êtes l’association propriétaire de cette mission.</p>
-              <Link href={`/espace/missions/${m.id}`} className="btn btn-primary mt-3 w-full">Gérer la mission</Link>
+              <p className="text-sm text-fg-2">You are the non-profit that owns this mission.</p>
+              <Link href={`/dashboard/missions/${m.id}`} className="btn btn-primary mt-3 w-full">Manage mission</Link>
             </section>
           ) : null}
 
-          {/* Candidature */}
+          {/* Application */}
           {!isOwner && m.lifecycle === "published" ? (
             <section className="panel p-5" aria-labelledby="cand">
-              <h2 id="cand" className="text-lg">Candidater</h2>
+              <h2 id="cand" className="text-lg">Apply</h2>
               {m.fundingStatus === "seeking" ? (
                 <p className="mt-3 flex gap-2 text-sm text-fg-2">
                   <Lock size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
-                  Candidatures verrouillées : elles s’ouvriront automatiquement lorsque la mission sera financée à 100 %.
+                  Applications are locked: they will open automatically once the mission is 100% funded.
                 </p>
               ) : !open ? (
-                <p className="mt-3 text-sm text-fg-2">Les candidatures sont fermées pour cette mission.</p>
+                <p className="mt-3 text-sm text-fg-2">Applications are closed for this mission.</p>
               ) : !me ? (
-                <Link href={`/connexion?next=/missions/${m.id}`} className="btn btn-primary mt-3 w-full">Se connecter pour candidater</Link>
+                <Link href={`/sign-in?next=/missions/${m.id}`} className="btn btn-primary mt-3 w-full">Sign in to apply</Link>
               ) : me.role !== "professional" ? (
-                <p className="mt-3 text-sm text-fg-2">Seuls les comptes professionnels peuvent candidater.</p>
+                <p className="mt-3 text-sm text-fg-2">Only professional accounts can apply.</p>
               ) : myApplication ? (
                 <div className="mt-3 flex flex-col gap-3">
-                  <p className="text-sm" role="status">Votre candidature : <ApplicationStatus status={myApplication.status} /></p>
+                  <p className="text-sm" role="status">Your application: <ApplicationStatus status={myApplication.status} /></p>
                   {myApplication.status === "pending" ? (
                     <ActionButton
                       action={withdrawApplicationAction.bind(null, myApplication.id)}
-                      label="Retirer ma candidature"
-                      confirm="Retirer définitivement ?"
+                      label="Withdraw my application"
+                      confirm="Withdraw permanently?"
                       className="btn btn-danger btn-sm"
                     />
                   ) : null}
@@ -181,18 +181,18 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
             </section>
           ) : null}
           {!isOwner && m.lifecycle === "assigned" ? (
-            <p className="panel p-5 text-sm text-fg-2">Mission attribuée : elle reste consultable mais n’accepte plus de candidatures.</p>
+            <p className="panel p-5 text-sm text-fg-2">Mission assigned: it remains viewable but no longer accepts applications.</p>
           ) : null}
 
-          {/* Financement */}
+          {/* Funding */}
           {canFund && !isOwner ? (
             <section className="panel p-5" aria-labelledby="financer">
-              <h2 id="financer" className="text-lg">Financer cette mission</h2>
+              <h2 id="financer" className="text-lg">Fund this mission</h2>
               <div className="mt-4">
                 {!me ? (
-                  <Link href={`/connexion?next=/missions/${m.id}`} className="btn btn-primary w-full">Se connecter pour financer</Link>
+                  <Link href={`/sign-in?next=/missions/${m.id}`} className="btn btn-primary w-full">Sign in to fund</Link>
                 ) : me.role === "association" ? (
-                  <p className="text-sm text-fg-2">Le financement est ouvert aux particuliers (comptes professionnels) et aux entreprises.</p>
+                  <p className="text-sm text-fg-2">Funding is open to individuals (professional accounts) and companies.</p>
                 ) : (
                   <FundForm missionId={m.id} remainingCents={remaining} allowAnonymous={me.role === "professional"} feeBps={plan?.feeBps ?? 0} />
                 )}
@@ -202,18 +202,18 @@ export default async function MissionPage({ params }: PageProps<"/missions/[id]"
 
           {m.type === "paid" ? (
             <section className="panel p-5" aria-labelledby="hist">
-              <h2 id="hist" className="eyebrow">Historique des contributions</h2>
+              <h2 id="hist" className="eyebrow">Contribution history</h2>
               {funders.length ? (
                 <ul className="mt-3 divide-y divide-line text-sm">
                   {funders.map((f) => (
                     <li key={f.id} className="flex justify-between gap-3 py-2">
-                      <span>{f.companyName ?? (f.isAnonymous ? "Donateur anonyme" : f.funderName)}</span>
+                      <span>{f.companyName ?? (f.isAnonymous ? "Anonymous donor" : f.funderName)}</span>
                       <span className="num">{eur(f.amountCents)}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-fg-2">Aucune contribution pour l’instant.</p>
+                <p className="mt-3 text-sm text-fg-2">No contributions yet.</p>
               )}
             </section>
           ) : null}

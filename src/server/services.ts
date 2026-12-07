@@ -22,14 +22,14 @@ export type OfferInput = {
 };
 
 function assertProfessional(actor: CurrentUser) {
-  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Action réservée aux professionnels.");
+  if (actor.role !== "professional") throw new DomainError("FORBIDDEN", "Only professionals can do this.");
 }
 
 /** Categories the professional may publish in: main + plan-allowed extras (PROF-01). */
 async function allowedCategories(tx: DbOrTx, actor: CurrentUser) {
   const [p] = await tx.select().from(professionalProfiles).where(eq(professionalProfiles.userId, actor.id)).limit(1);
   if (!p?.category || !p.title) {
-    throw new DomainError("PROFILE_INCOMPLETE", "Complétez d’abord votre profil (titre, catégorie, compétences).");
+    throw new DomainError("PROFILE_INCOMPLETE", "Complete your profile first (title, category, skills).");
   }
   const plan = await currentPlan(tx, actor);
   return [p.category, ...p.extraCategories].slice(0, plan.limits.categories);
@@ -45,7 +45,7 @@ async function assertOfferQuota(tx: DbOrTx, actor: CurrentUser, excludingOfferId
   if (n >= plan.limits.activeOffers) {
     throw new DomainError(
       "QUOTA_EXCEEDED",
-      `Votre plan ${plan.name} permet ${plan.limits.activeOffers} prestations actives. Mettez une prestation en pause ou passez à Premium.`,
+      `Your ${plan.name} plan allows ${plan.limits.activeOffers} active services. Pause a service or upgrade to Premium.`,
     );
   }
 }
@@ -55,7 +55,7 @@ export async function createOffer(actor: CurrentUser, input: OfferInput, publish
   return db.transaction(async (tx) => {
     const allowed = await allowedCategories(tx, actor);
     if (!allowed.includes(input.category)) {
-      throw new DomainError("CATEGORY_NOT_ALLOWED", "Cette catégorie ne fait pas partie des catégories de votre profil.");
+      throw new DomainError("CATEGORY_NOT_ALLOWED", "This category is not one of your profile categories.");
     }
     if (publish) await assertOfferQuota(tx, actor);
     const [o] = await tx
@@ -71,12 +71,12 @@ export async function setOfferStatus(actor: CurrentUser, offerId: string, status
   assertProfessional(actor);
   return db.transaction(async (tx) => {
     const [o] = await tx.select().from(serviceOffers).where(eq(serviceOffers.id, offerId)).limit(1).for("update");
-    if (!o || o.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Prestation introuvable.");
-    if (o.status === "archived") throw new DomainError("CONFLICT", "Une prestation archivée ne peut plus changer d’état.");
+    if (!o || o.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Service not found.");
+    if (o.status === "archived") throw new DomainError("CONFLICT", "An archived service can no longer change status.");
     if (status === "published") {
       const allowed = await allowedCategories(tx, actor);
       if (!allowed.includes(o.category)) {
-        throw new DomainError("CATEGORY_NOT_ALLOWED", "La catégorie de cette prestation n’est plus active sur votre plan.");
+        throw new DomainError("CATEGORY_NOT_ALLOWED", "This service's category is no longer active on your plan.");
       }
       await assertOfferQuota(tx, actor, o.id);
     }
@@ -92,22 +92,22 @@ export async function requestService(
   return db.transaction(async (tx) => {
     const org = await ownOrganization(tx, actor, "association");
     if (org.verification !== "verified") {
-      throw new DomainError("NOT_VERIFIED", "Votre association doit être vérifiée pour demander une prestation.");
+      throw new DomainError("NOT_VERIFIED", "Your non-profit must be verified to request a service.");
     }
     const [o] = await tx.select().from(serviceOffers).where(eq(serviceOffers.id, input.offerId)).limit(1);
-    if (!o || o.status !== "published") throw new DomainError("UNAVAILABLE", "Cette prestation n’accepte pas de demande actuellement.");
+    if (!o || o.status !== "published") throw new DomainError("UNAVAILABLE", "This service is not accepting requests right now.");
     const inserted = await tx
       .insert(serviceRequests)
       .values({ offerId: o.id, associationId: org.id, requesterId: actor.id, message: input.message, desiredDate: input.desiredDate })
       .onConflictDoNothing()
       .returning({ id: serviceRequests.id });
-    if (inserted.length === 0) throw new DomainError("DUPLICATE", "Vous avez déjà une demande en attente pour cette prestation.");
+    if (inserted.length === 0) throw new DomainError("DUPLICATE", "You already have a pending request for this service.");
     await audit(tx, actor.id, "request.create", "service_request", inserted[0].id);
     await notify(tx, {
       userId: o.professionalId,
       type: "request.new",
-      title: `${org.name} demande votre prestation « ${o.title} »`,
-      href: `/espace/demandes`,
+      title: `${org.name} requested your service “${o.title}”`,
+      href: `/dashboard/requests`,
       dedupeKey: `request.new:${inserted[0].id}`,
     });
     return inserted[0].id;
@@ -122,7 +122,7 @@ export async function withdrawRequest(actor: CurrentUser, requestId: string) {
       .set({ status: "withdrawn", decidedAt: new Date() })
       .where(and(eq(serviceRequests.id, requestId), eq(serviceRequests.associationId, org.id), eq(serviceRequests.status, "pending")))
       .returning({ id: serviceRequests.id });
-    if (updated.length === 0) throw new DomainError("CONFLICT", "Cette demande ne peut plus être retirée.");
+    if (updated.length === 0) throw new DomainError("CONFLICT", "This request can no longer be withdrawn.");
     await audit(tx, actor.id, "request.withdraw", "service_request", requestId);
   });
 }
@@ -135,11 +135,11 @@ export async function decideRequest(
   assertProfessional(actor);
   return db.transaction(async (tx) => {
     const [r] = await tx.select().from(serviceRequests).where(eq(serviceRequests.id, input.requestId)).limit(1);
-    if (!r) throw new DomainError("NOT_FOUND", "Demande introuvable.");
+    if (!r) throw new DomainError("NOT_FOUND", "Request not found.");
     // Lock the offer: concurrent acceptances serialize on capacity.
     const [o] = await tx.select().from(serviceOffers).where(eq(serviceOffers.id, r.offerId)).limit(1).for("update");
-    if (!o || o.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Demande introuvable.");
-    if (r.status !== "pending") throw new DomainError("CONFLICT", "Cette demande a déjà été traitée.");
+    if (!o || o.professionalId !== actor.id) throw new DomainError("NOT_FOUND", "Request not found.");
+    if (r.status !== "pending") throw new DomainError("CONFLICT", "This request has already been handled.");
     const now = new Date();
 
     if (input.decision === "decline") {
@@ -151,8 +151,8 @@ export async function decideRequest(
       await notify(tx, {
         userId: r.requesterId,
         type: "request.declined",
-        title: `Votre demande pour « ${o.title} » a été déclinée`,
-        href: `/espace/demandes`,
+        title: `Your request for “${o.title}” was declined`,
+        href: `/dashboard/requests`,
         dedupeKey: `request.declined:${r.id}`,
       });
       return { collaborationId: null };
@@ -164,7 +164,7 @@ export async function decideRequest(
       .innerJoin(serviceRequests, eq(collaborations.serviceRequestId, serviceRequests.id))
       .where(and(eq(serviceRequests.offerId, o.id), inArray(collaborations.status, ["in_progress", "submitted", "revision_requested"])));
     if (reserved >= o.capacity) {
-      throw new DomainError("NO_SLOT", "Tous vos créneaux pour cette prestation sont occupés. Terminez une collaboration ou augmentez la capacité.");
+      throw new DomainError("NO_SLOT", "All your slots for this service are taken. Finish a collaboration or increase capacity.");
     }
 
     const [org] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, r.associationId)).limit(1);
@@ -181,7 +181,7 @@ export async function decideRequest(
         snapshot: {
           title: o.title,
           deliverables: o.deliverables,
-          successCriteria: o.exclusions ? `Hors périmètre : ${o.exclusions}` : "",
+          successCriteria: o.exclusions ? `Out of scope: ${o.exclusions}` : "",
           estimatedHours: o.estimatedHours,
           skills: o.skills,
           associationName: org?.name ?? "Association",
@@ -192,8 +192,8 @@ export async function decideRequest(
     await notify(tx, {
       userId: r.requesterId,
       type: "request.accepted",
-      title: `${actor.name} a accepté votre demande « ${o.title} »`,
-      href: `/espace/collaborations/${collab.id}`,
+      title: `${actor.name} accepted your request “${o.title}”`,
+      href: `/dashboard/collaborations/${collab.id}`,
       dedupeKey: `request.accepted:${r.id}`,
     });
     return { collaborationId: collab.id };

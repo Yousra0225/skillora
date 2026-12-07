@@ -3,7 +3,10 @@
  * Reproducible and non-destructive: if the reference demo account already exists,
  * the script exits without touching anything. It never deletes rows.
  *
- *   npm run db:seed
+ *   SEED_DEMO_PASSWORD=... npm run db:seed
+ *
+ * The demo password is never hard-coded: set SEED_DEMO_PASSWORD (12+ characters)
+ * in .env.local or in the shell before running the script.
  */
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -19,7 +22,8 @@ if (!url) throw new Error("DATABASE_URL is not set");
 const pool = new Pool({ connectionString: url });
 const db = drizzle(pool, { schema: s, casing: "snake_case" });
 
-export const DEMO_PASSWORD = "demo-skilldonation-2026";
+const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? "";
+if (DEMO_PASSWORD.length < 12) throw new Error("SEED_DEMO_PASSWORD must be set (at least 12 characters)");
 const REF_EMAIL = "asso@demo.skilldonation.test";
 
 // Deterministic pseudo-random generator → same dataset on every fresh database.
@@ -29,40 +33,40 @@ const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
 const days = (n: number) => new Date(Date.now() + n * 86400000);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-const FIRST = ["Lina", "Yanis", "Camille", "Inès", "Hugo", "Sofia", "Nathan", "Maya", "Rayan", "Chloé", "Adam", "Léa", "Mehdi", "Jade", "Lucas", "Nora", "Sami", "Emma", "Karim", "Zoé"];
-const LAST = ["Démo-Martin", "Démo-Benali", "Démo-Laurent", "Démo-Haddad", "Démo-Petit", "Démo-Moreau", "Démo-Garcia", "Démo-Diallo", "Démo-Roux", "Démo-Fontaine"];
+const FIRST = ["Lina", "Yanis", "Camille", "Ines", "Hugo", "Sofia", "Nathan", "Maya", "Rayan", "Chloe", "Adam", "Lea", "Mehdi", "Jade", "Lucas", "Nora", "Sami", "Emma", "Karim", "Zoe"];
+const LAST = ["Demo-Martin", "Demo-Benali", "Demo-Laurent", "Demo-Haddad", "Demo-Petit", "Demo-Moreau", "Demo-Garcia", "Demo-Diallo", "Demo-Roux", "Demo-Fontaine"];
 const CATS = Object.keys(SKILLS) as CategorySlug[];
 const TITLES: Record<CategorySlug, string> = {
-  web: "Développeur·se web", design: "Designer UX/UI", communication: "Chargé·e de communication", writing: "Rédacteur·rice et traducteur·rice",
-  data: "Analyste data", management: "Cheffe de projet", finance: "Contrôleur·se de gestion", training: "Formateur·rice numérique",
+  web: "Web developer", design: "UX/UI designer", communication: "Communications officer", writing: "Writer and translator",
+  data: "Data analyst", management: "Project manager", finance: "Management controller", training: "Digital trainer",
 };
 const ASSOS = [
-  ["Les Ateliers du Quartier (fictif)", "education", "Lyon"], ["Santé Partagée (fictif)", "health", "Marseille"],
-  ["Accès Pour Tous (fictif)", "disability", "Lille"], ["Terre Commune (fictif)", "environment", "Nantes"],
-  ["Toit Solidaire (fictif)", "poverty", "Paris"], ["Ponts d’Inclusion (fictif)", "inclusion", "Toulouse"],
-  ["Scènes Ouvertes (fictif)", "culture", "Bordeaux"], ["Horizons Partagés (fictif)", "international", "Strasbourg"],
+  ["Neighbourhood Workshops (fictional)", "education", "Lyon"], ["Shared Health (fictional)", "health", "Marseille"],
+  ["Access For All (fictional)", "disability", "Lille"], ["Common Ground (fictional)", "environment", "Nantes"],
+  ["Solidarity Roof (fictional)", "poverty", "Paris"], ["Inclusion Bridges (fictional)", "inclusion", "Toulouse"],
+  ["Open Stages (fictional)", "culture", "Bordeaux"], ["Shared Horizons (fictional)", "international", "Strasbourg"],
 ] as const;
 const COMPANIES = [
-  ["Nordique Conseil (fictif)", "Conseil"], ["Atelier Numérique SAS (fictif)", "Logiciel"], ["Banque Horizon (fictif)", "Finance"],
-  ["Verde Énergies (fictif)", "Énergie"], ["Maison Lumen (fictif)", "Distribution"],
+  ["Nordic Consulting (fictional)", "Consulting"], ["Digital Workshop Ltd (fictional)", "Software"], ["Horizon Bank (fictional)", "Finance"],
+  ["Verde Energy (fictional)", "Energy"], ["Lumen House (fictional)", "Retail"],
 ] as const;
 const NEEDS: Record<CategorySlug, [string, string][]> = {
-  web: [["Refonte du site vitrine", "Un site lisible sur mobile pour présenter nos actions"], ["Formulaire d’inscription aux ateliers", "Remplacer les inscriptions papier"], ["Audit d’accessibilité du site", "Identifier les blocages RGAA prioritaires"]],
-  design: [["Identité visuelle de l’association", "Un logo et une charte simples"], ["Affiches pour la collecte d’hiver", "Trois affiches déclinables"], ["Parcours utilisateur des bénévoles", "Comprendre où les bénévoles décrochent"]],
-  communication: [["Plan éditorial réseaux sociaux", "Trois mois de publications planifiées"], ["Lancement d’une newsletter", "Modèle et premier envoi"], ["Campagne de collecte en ligne", "Stratégie et messages"]],
-  writing: [["Dossier de subvention régionale", "Rédaction et relecture du dossier"], ["Traduction de livrets d’accueil", "Livrets en anglais et en arabe"], ["Rapport d’activité annuel", "Mise en forme et relecture"]],
-  data: [["Tableau de bord des bénéficiaires", "Suivi anonymisé de l’activité"], ["Migration vers un CRM", "Centraliser les contacts donateurs"], ["Automatisation des reçus", "Réduire la saisie manuelle"]],
-  management: [["Organisation du planning bénévole", "Un outil partagé et une méthode"], ["Structuration des process internes", "Documenter les tâches clés"]],
-  finance: [["Budget prévisionnel 2027", "Construire le budget et ses hypothèses"], ["Mise en place de la tenue comptable", "Plan comptable simple et méthode"]],
-  training: [["Ateliers d’inclusion numérique", "Quatre ateliers pour des seniors"], ["Module e-learning bénévoles", "Former les nouveaux bénévoles"]],
+  web: [["Website redesign", "A mobile-friendly site to present our work"], ["Workshop sign-up form", "Replace paper sign-ups"], ["Website accessibility audit", "Identify the top accessibility blockers"]],
+  design: [["Visual identity for the non-profit", "A simple logo and style guide"], ["Posters for the winter drive", "Three adaptable posters"], ["Volunteer user journey", "Understand where volunteers drop off"]],
+  communication: [["Social media editorial plan", "Three months of scheduled posts"], ["Newsletter launch", "Template and first send"], ["Online fundraising campaign", "Strategy and messaging"]],
+  writing: [["Regional grant application", "Writing and proofreading the application"], ["Welcome booklet translation", "Booklets in English and Arabic"], ["Annual activity report", "Layout and proofreading"]],
+  data: [["Beneficiary dashboard", "Anonymised activity tracking"], ["CRM migration", "Centralise donor contacts"], ["Receipt automation", "Reduce manual data entry"]],
+  management: [["Volunteer scheduling", "A shared tool and a method"], ["Internal process design", "Document the key tasks"]],
+  finance: [["2027 budget forecast", "Build the budget and its assumptions"], ["Bookkeeping setup", "A simple chart of accounts and method"]],
+  training: [["Digital inclusion workshops", "Four workshops for seniors"], ["Volunteer e-learning module", "Train new volunteers"]],
 };
 const LOREM_CTX =
-  "Notre association (fictive) intervient auprès d’un public varié. Ce besoin est issu de nos échanges en équipe : nous manquons de temps et de compétences internes pour le traiter correctement, et un regard professionnel nous ferait gagner plusieurs mois.";
+  "Our (fictional) non-profit works with a diverse audience. This need came out of our team discussions: we lack the time and in-house skills to handle it properly, and a professional eye would save us several months.";
 
 async function main() {
   const [existing] = await db.select({ id: s.user.id }).from(s.user).where(eq(s.user.email, REF_EMAIL)).limit(1);
   if (existing) {
-    console.log("Seed déjà appliqué (compte de référence présent) : aucune modification.");
+    console.log("Seed already applied (reference account exists): nothing changed.");
     return;
   }
   const password = await hashPassword(DEMO_PASSWORD);
@@ -85,10 +89,10 @@ async function main() {
       const skills = Object.keys(SKILLS[category]).slice(0, 2 + (i % 3));
       const premium = i === 1 || i % 6 === 5;
       await tx.insert(s.professionalProfiles).values({
-        userId: id, title: `${TITLES[category]} ${i % 3 === 0 ? "junior" : i % 3 === 1 ? "confirmé·e" : "senior"}`,
-        bio: "Profil de démonstration fictif. J’offre quelques heures par mois à des associations pour des livrables concrets.",
+        userId: id, title: `${TITLES[category]} ${i % 3 === 0 ? "junior" : i % 3 === 1 ? "experienced" : "senior"}`,
+        bio: "Fictional demo profile. I give a few hours a month to non-profits for concrete deliverables.",
         category, extraCategories: premium ? [CATS[(i + 1) % CATS.length]] : [], skills, causes: [pick(["education", "health", "inclusion", "environment"])],
-        languages: "Français, anglais", level: i % 3 === 0 ? "junior" : i % 3 === 1 ? "intermediate" : "senior",
+        languages: "French, English", level: i % 3 === 0 ? "junior" : i % 3 === 1 ? "intermediate" : "senior",
         city: pick(["Paris", "Lyon", "Lille", "Nantes", "Marseille"]), hoursPerWeek: 2 + (i % 6), isPublic: true, recruiterContactConsent: i % 2 === 0,
       });
       if (premium) await tx.insert(s.subscriptions).values({ userId: id, plan: "pro_premium", renewsAt: days(25), isSimulated: true });
@@ -99,10 +103,10 @@ async function main() {
     const assos: { id: string; ownerId: string; name: string; cause: string; city: string }[] = [];
     for (let i = 0; i < ASSOS.length; i++) {
       const [name, cause, city] = ASSOS[i];
-      const ownerId = await mkUser(i === 0 ? REF_EMAIL : `asso${i}@demo.skilldonation.test`, `Représentant·e ${i + 1} (démo)`, "association");
+      const ownerId = await mkUser(i === 0 ? REF_EMAIL : `asso${i}@demo.skilldonation.test`, `Representative ${i + 1} (demo)`, "association");
       const [org] = await tx.insert(s.organizations).values({
-        ownerId, type: "association", name, city, causes: [cause], verification: "verified", representativeTitle: "Présidente",
-        description: `${name} est une association de démonstration. Elle agit localement à ${city} et publie ici des besoins précis pour lesquels elle manque de compétences.`,
+        ownerId, type: "association", name, city, causes: [cause], verification: "verified", representativeTitle: "Chair",
+        description: `${name} is a demo non-profit. It works locally in ${city} and posts specific needs here for which it lacks skills.`,
       }).returning({ id: s.organizations.id });
       assos.push({ id: org.id, ownerId, name, cause, city });
     }
@@ -111,10 +115,10 @@ async function main() {
     const companies: { id: string; ownerId: string }[] = [];
     for (let i = 0; i < COMPANIES.length; i++) {
       const [name, sector] = COMPANIES[i];
-      const ownerId = await mkUser(i === 0 ? "entreprise@demo.skilldonation.test" : `entreprise${i}@demo.skilldonation.test`, `Responsable RSE ${i + 1} (démo)`, "company");
+      const ownerId = await mkUser(i === 0 ? "entreprise@demo.skilldonation.test" : `entreprise${i}@demo.skilldonation.test`, `CSR manager ${i + 1} (demo)`, "company");
       const [org] = await tx.insert(s.organizations).values({
         ownerId, type: "company", name, sector, city: "Paris", causes: ["education", "inclusion"], verification: "verified",
-        description: `${name} est une entreprise fictive qui finance des missions associatives ciblées.`,
+        description: `${name} is a fictional company that funds targeted non-profit missions.`,
       }).returning({ id: s.organizations.id });
       if (i === 1) await tx.insert(s.subscriptions).values({ userId: ownerId, plan: "company_connect", renewsAt: days(20) });
       if (i === 2) await tx.insert(s.subscriptions).values({ userId: ownerId, plan: "company_impact", renewsAt: days(20) });
@@ -129,14 +133,14 @@ async function main() {
       const cat = CATS[(i * 3) % CATS.length];
       const [title, summary] = NEEDS[cat][i % NEEDS[cat].length];
       const paid = i >= 12;
-      const budget = paid ? (6 + (i % 5) * 3) * 10000 : null; // 600–1800 €
+      const budget = paid ? (6 + (i % 5) * 3) * 10000 : null; // €600–1800
       const hours = paid ? 30 + (i % 4) * 15 : 6 + (i % 4) * 4;
       const skills = Object.keys(SKILLS[cat]).slice(0, 2);
       const lifecycle = i < 6 ? (i < 4 ? "completed" : "assigned") : i >= 26 ? "assigned" : "published";
       const [m] = await tx.insert(s.missions).values({
-        associationId: asso.id, title: `${title} — ${asso.city}`, summary: `${summary}. Mission de démonstration.`, context: LOREM_CTX,
-        deliverables: "Livrable principal documenté, transmis par lien, avec une courte notice de prise en main.",
-        successCriteria: "L’équipe peut utiliser le livrable sans assistance.", category: cat, skills, cause: asso.cause,
+        associationId: asso.id, title: `${title} — ${asso.city}`, summary: `${summary}. Demo mission.`, context: LOREM_CTX,
+        deliverables: "Main deliverable, documented and shared via a link, with a short getting-started guide.",
+        successCriteria: "The team can use the deliverable without assistance.", category: cat, skills, cause: asso.cause,
         level: pick(["junior", "intermediate", "senior"]), estimatedHours: hours, durationWeeks: paid ? 6 : 2,
         applicationDeadline: iso(days(20 + i)), locationMode: i % 3 === 0 ? "hybrid" : "remote", city: asso.city,
         type: paid ? "paid" : "skill_donation", budgetCents: budget, fundingDeadline: paid ? iso(days(30 + i)) : null,
@@ -176,8 +180,8 @@ async function main() {
         const p = candidates[k];
         const status = assigned ? (k === 0 ? "accepted" : "rejected") : "pending";
         const [app] = await tx.insert(s.applications).values({
-          missionId: m.id, professionalId: p.id, status, availability: "4 h par semaine, dès maintenant",
-          message: "Bonjour, cette mission correspond à mes compétences et je peux m’y consacrer régulièrement. (candidature de démonstration)",
+          missionId: m.id, professionalId: p.id, status, availability: "4 h per week, starting now",
+          message: "Hello, this mission matches my skills and I can commit to it regularly. (demo application)",
           decidedAt: assigned ? days(-20 + i) : null,
         }).returning({ id: s.applications.id });
         if (!assigned || k !== 0) continue;
@@ -186,25 +190,25 @@ async function main() {
         const [col] = await tx.insert(s.collaborations).values({
           missionId: m.id, applicationId: app.id, professionalId: p.id, associationId: m.asso.id, status: status2,
           completedAt: done ? days(-5 + i) : null,
-          snapshot: { title: m.title, deliverables: "Livrable principal documenté.", successCriteria: "Utilisable sans assistance.", estimatedHours: m.hours, skills: m.skills, associationName: m.asso.name },
+          snapshot: { title: m.title, deliverables: "Documented main deliverable.", successCriteria: "Usable without assistance.", estimatedHours: m.hours, skills: m.skills, associationName: m.asso.name },
         }).returning({ id: s.collaborations.id });
         if (status2 !== "in_progress") {
           await tx.insert(s.deliverables).values({
-            collaborationId: col.id, version: 1, url: "https://example.org/livrable-demo", note: "Version de démonstration.",
+            collaborationId: col.id, version: 1, url: "https://example.org/demo-deliverable", note: "Demo version.",
             status: done ? "accepted" : "submitted", authorId: p.id,
           });
         }
         if (done) {
           await tx.insert(s.portfolioEntries).values({
             collaborationId: col.id, professionalId: p.id, associationId: m.asso.id, missionId: m.id, title: m.title,
-            associationName: m.asso.name, summary: "Livrable principal documenté.", skills: m.skills, hours: m.hours,
-            deliverableUrl: "https://example.org/livrable-demo", completedAt: days(-5 + i),
+            associationName: m.asso.name, summary: "Documented main deliverable.", skills: m.skills, hours: m.hours,
+            deliverableUrl: "https://example.org/demo-deliverable", completedAt: days(-5 + i),
             attestation: attestationText({ professionalName: p.name, associationName: m.asso.name, title: m.title, hours: m.hours, completedAt: days(-5 + i) }),
           });
           await tx.insert(s.recommendations).values({
             collaborationId: col.id, professionalId: p.id, associationId: m.asso.id,
-            draft: `${p.name} a réalisé « ${m.title} » pour ${m.asso.name}.`,
-            text: i < 3 ? `${p.name} a livré un travail clair et documenté, utilisé dès la semaine suivante par notre équipe. (recommandation de démonstration)` : null,
+            draft: `${p.name} completed “${m.title}” for ${m.asso.name}.`,
+            text: i < 3 ? `${p.name} delivered clear, well-documented work that our team started using the following week. (demo recommendation)` : null,
             status: i < 3 ? "approved" : "proposed", decidedAt: i < 3 ? days(-3) : null,
           });
         }
@@ -216,10 +220,10 @@ async function main() {
       const p = pros[i % pros.length];
       const [title] = NEEDS[p.category][i % NEEDS[p.category].length];
       const [o] = await tx.insert(s.serviceOffers).values({
-        professionalId: p.id, title: `J’offre : ${title.toLowerCase()}`, category: p.category, skills: p.skills.slice(0, 2),
-        description: "Prestation de démonstration fictive. Je réalise ce livrable pour une association, avec un cadrage initial de 30 minutes et un point de restitution.",
-        deliverables: "Un livrable finalisé et une notice d’utilisation.", exclusions: "Maintenance au-delà d’un mois.",
-        prerequisites: "Un interlocuteur disponible pour le cadrage.", causes: [], estimatedHours: 5 + (i % 4) * 5,
+        professionalId: p.id, title: `I offer: ${title.toLowerCase()}`, category: p.category, skills: p.skills.slice(0, 2),
+        description: "Fictional demo service. I produce this deliverable for a non-profit, with a 30-minute kick-off and a final review meeting.",
+        deliverables: "A finished deliverable and a user guide.", exclusions: "Maintenance beyond one month.",
+        prerequisites: "A contact person available for the kick-off.", causes: [], estimatedHours: 5 + (i % 4) * 5,
         deliveryDays: 7 + (i % 3) * 7, capacity: 1 + (i % 3), locationMode: "remote", status: i % 12 === 11 ? "paused" : "published",
       }).returning({ id: s.serviceOffers.id });
       if (i < 5) {
@@ -227,20 +231,20 @@ async function main() {
         const accepted = i < 2;
         const [r] = await tx.insert(s.serviceRequests).values({
           offerId: o.id, associationId: asso.id, requesterId: asso.ownerId, status: accepted ? "accepted" : "pending",
-          message: "Bonjour, votre prestation répond exactement à un besoin de notre équipe. Pouvons-nous démarrer ce mois-ci ? (demande de démonstration)",
+          message: "Hello, your service matches exactly what our team needs. Could we start this month? (demo request)",
           decidedAt: accepted ? days(-2) : null,
         }).returning({ id: s.serviceRequests.id });
         if (accepted) {
           await tx.insert(s.collaborations).values({
             serviceRequestId: r.id, professionalId: p.id, associationId: asso.id, status: "in_progress",
-            snapshot: { title: `J’offre : ${title.toLowerCase()}`, deliverables: "Un livrable finalisé et une notice d’utilisation.", successCriteria: "Hors périmètre : maintenance au-delà d’un mois.", estimatedHours: 10, skills: p.skills.slice(0, 2), associationName: asso.name },
+            snapshot: { title: `I offer: ${title.toLowerCase()}`, deliverables: "A finished deliverable and a user guide.", successCriteria: "Out of scope: maintenance beyond one month.", estimatedHours: 10, skills: p.skills.slice(0, 2), associationName: asso.name },
           });
         }
       }
     }
   });
 
-  console.log("Seed appliqué. Mot de passe de tous les comptes de démo :", DEMO_PASSWORD);
+  console.log("Seed applied. All demo accounts use the password from SEED_DEMO_PASSWORD.");
 }
 
 main()

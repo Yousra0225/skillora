@@ -1,14 +1,14 @@
 // Controlled vocabularies (CAT-01). Stored as slugs; labels live here.
 
 export const CATEGORIES = {
-  web: "Développement web & mobile",
-  design: "Design graphique & UX",
+  web: "Web & mobile development",
+  design: "Graphic design & UX",
   communication: "Communication & marketing",
-  writing: "Rédaction & traduction",
+  writing: "Writing & translation",
   data: "Data & IT",
-  management: "Gestion & administration",
-  finance: "Finance & comptabilité",
-  training: "Formation",
+  management: "Management & administration",
+  finance: "Finance & accounting",
+  training: "Training",
 } as const;
 
 export const SKILLS: Record<CategorySlug, Record<string, string>> = {
@@ -16,76 +16,76 @@ export const SKILLS: Record<CategorySlug, Record<string, string>> = {
     frontend: "Front-end",
     backend: "Back-end",
     wordpress: "WordPress",
-    mobile: "Application mobile",
-    accessibility_web: "Accessibilité web",
+    mobile: "Mobile app",
+    accessibility_web: "Web accessibility",
   },
   design: {
     ux: "UX research",
     ui: "UI design",
-    branding: "Identité visuelle",
-    print: "Supports imprimés",
+    branding: "Visual identity",
+    print: "Print materials",
     illustration: "Illustration",
   },
   communication: {
-    social_media: "Réseaux sociaux",
+    social_media: "Social media",
     newsletter: "Newsletter",
-    campaign: "Campagne de collecte",
-    seo: "Référencement",
-    video: "Vidéo",
+    campaign: "Fundraising campaign",
+    seo: "SEO",
+    video: "Video",
   },
   writing: {
-    copywriting: "Rédaction web",
-    translation_en: "Traduction anglais",
-    translation_ar: "Traduction arabe",
-    grant_writing: "Dossiers de subvention",
-    proofreading: "Relecture",
+    copywriting: "Web copywriting",
+    translation_en: "English translation",
+    translation_ar: "Arabic translation",
+    grant_writing: "Grant applications",
+    proofreading: "Proofreading",
   },
   data: {
-    spreadsheet: "Tableurs avancés",
-    dashboard: "Tableaux de bord",
+    spreadsheet: "Advanced spreadsheets",
+    dashboard: "Dashboards",
     crm: "CRM",
-    database: "Bases de données",
-    automation: "Automatisation",
+    database: "Databases",
+    automation: "Automation",
   },
   management: {
-    project_management: "Gestion de projet",
-    volunteer_management: "Gestion des bénévoles",
-    process: "Organisation interne",
-    legal_admin: "Administratif associatif",
+    project_management: "Project management",
+    volunteer_management: "Volunteer management",
+    process: "Internal processes",
+    legal_admin: "Non-profit administration",
   },
   finance: {
-    bookkeeping: "Tenue comptable",
-    budget: "Budget prévisionnel",
-    fundraising_plan: "Plan de financement",
+    bookkeeping: "Bookkeeping",
+    budget: "Budget forecasting",
+    fundraising_plan: "Funding plan",
   },
   training: {
-    digital_literacy: "Inclusion numérique",
-    workshop: "Animation d'atelier",
+    digital_literacy: "Digital inclusion",
+    workshop: "Workshop facilitation",
     elearning: "E-learning",
   },
 };
 
 export const CAUSES = {
-  education: "Éducation",
-  health: "Santé",
-  disability: "Handicap & accessibilité",
-  environment: "Environnement",
-  poverty: "Précarité",
+  education: "Education",
+  health: "Health",
+  disability: "Disability & accessibility",
+  environment: "Environment",
+  poverty: "Poverty",
   inclusion: "Inclusion",
   culture: "Culture",
-  international: "Solidarité internationale",
+  international: "International solidarity",
 } as const;
 
 export const LEVELS = {
   junior: "Junior",
-  intermediate: "Intermédiaire",
+  intermediate: "Intermediate",
   senior: "Senior",
 } as const;
 
 export const LOCATION_MODES = {
-  remote: "À distance",
-  hybrid: "Hybride",
-  onsite: "Sur place",
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "On site",
 } as const;
 
 export type CategorySlug = keyof typeof CATEGORIES;

@@ -46,28 +46,28 @@ export function Gate({
             <p className="flex items-center gap-2 text-sm text-fg-2">
               <Lock size={14} aria-hidden="true" />
               {reason === "signup"
-                ? "Contenu accessible après inscription (gratuite)."
+                ? "Available after signing up (free)."
                 : reason === "plan"
-                  ? "Contenu réservé aux entreprises abonnées Connect ou Impact."
-                  : "Contenu réservé à un autre type de compte."}
+                  ? "Reserved for companies on the Connect or Impact plan."
+                  : "Reserved for another account type."}
             </p>
             <div className="flex flex-wrap gap-3">
               {reason === "signup" ? (
                 <>
-                  <Link href="/inscription" className="btn btn-primary">
-                    Créer un compte <ArrowRight size={16} aria-hidden="true" />
+                  <Link href="/sign-up" className="btn btn-primary">
+                    Create an account <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  <Link href={`/connexion?next=${encodeURIComponent(next)}`} className="btn btn-outline">
-                    J’ai déjà un compte
+                  <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="btn btn-outline">
+                    I already have an account
                   </Link>
                 </>
               ) : reason === "plan" ? (
-                <Link href="/espace/abonnement" className="btn btn-primary">
-                  Voir les plans entreprise <ArrowRight size={16} aria-hidden="true" />
+                <Link href="/dashboard/subscription" className="btn btn-primary">
+                  See company plans <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               ) : (
-                <Link href="/espace" className="btn btn-outline">
-                  Retour à mon espace
+                <Link href="/dashboard" className="btn btn-outline">
+                  Back to my dashboard
                 </Link>
               )}
             </div>

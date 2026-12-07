@@ -1,8 +1,8 @@
 export const BRAND = {
   name: "Skillora",
-  tagline: "Le talent crée de l’impact. L’impact révèle le talent.",
+  tagline: "Talent creates impact. Impact reveals talent.",
   description:
-    "Skillora relie les associations à des professionnels qui offrent leurs compétences, et aux entreprises et particuliers qui financent des missions rémunérées.",
+    "Skillora connects non-profits with professionals who donate their skills, and with companies and individuals who fund paid missions.",
 } as const;
 
-export const SIMULATION_NOTICE = "Financement simulé — mode démonstration";
+export const SIMULATION_NOTICE = "Simulated funding — demo mode";

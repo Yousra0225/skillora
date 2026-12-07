@@ -31,16 +31,16 @@ export function fundingOpen(m: MissionState, now = new Date()): boolean {
 
 export type MissionKind = "skill_donation" | "to_fund" | "funded";
 
-/** Derived public category (MIS-02): don de compétences, mission à financer, mission financée. */
+/** Derived public category (MIS-02): skill donation, mission to fund, funded mission. */
 export function missionKind(m: Pick<MissionState, "type" | "fundingStatus">): MissionKind {
   if (m.type === "skill_donation") return "skill_donation";
   return m.fundingStatus === "secured" ? "funded" : "to_fund";
 }
 
 export const MISSION_KIND_LABEL: Record<MissionKind, string> = {
-  skill_donation: "Don de compétences",
-  to_fund: "Mission à financer",
-  funded: "Mission financée",
+  skill_donation: "Skill donation",
+  to_fund: "Mission to fund",
+  funded: "Funded mission",
 };
 
 /** Coordination fee, charged on top of the amount allocated to the mission (PRD §8). */
@@ -68,8 +68,8 @@ export function attestationText(input: {
   hours: number;
   completedAt: Date;
 }): string {
-  const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(input.completedAt);
-  return `${input.associationName} atteste que ${input.professionalName} a livré la mission « ${input.title} » (charge estimée : ${input.hours} h), validée le ${date}.`;
+  const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Europe/Paris" }).format(input.completedAt);
+  return `${input.associationName} certifies that ${input.professionalName} delivered the mission “${input.title}” (estimated workload: ${input.hours} h), approved on ${date}.`;
 }
 
 /**
@@ -83,12 +83,12 @@ export function recommendationDraft(input: {
   skills: string[];
   revisions: number;
 }): string {
-  const skills = input.skills.length ? ` en mobilisant : ${input.skills.join(", ")}` : "";
+  const skills = input.skills.length ? `, drawing on: ${input.skills.join(", ")}` : "";
   const rev =
     input.revisions === 0
-      ? "Le livrable a été validé sans demande de correction."
-      : `Le livrable a été validé après ${input.revisions} demande${input.revisions > 1 ? "s" : ""} de correction.`;
-  return `${input.professionalName} a réalisé « ${input.title} » pour ${input.associationName}${skills}. ${rev} [À compléter par l’association : ce que ce travail a changé pour vous.]`;
+      ? "The deliverable was approved without any revision request."
+      : `The deliverable was approved after ${input.revisions} revision request${input.revisions > 1 ? "s" : ""}.`;
+  return `${input.professionalName} completed “${input.title}” for ${input.associationName}${skills}. ${rev} [To be completed by the non-profit: what this work changed for you.]`;
 }
 
 /** Quota check shared by every write path (SUB-01). */

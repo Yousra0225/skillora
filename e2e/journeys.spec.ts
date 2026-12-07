@@ -3,52 +3,52 @@ import { ACCOUNTS, createMission, login } from "./helpers";
 
 const stamp = () => new Date().toISOString().slice(11, 19);
 
-test("A — don de compétences : publication → candidature → acceptation → livraison → correction → validation → portfolio", async ({ page }) => {
-  const title = `[E2E] Don ${stamp()}`;
+test("A — skill donation: publish → apply → accept → deliver → revision → approve → portfolio", async ({ page }) => {
+  const title = `[E2E] Donation ${stamp()}`;
   await login(page, ACCOUNTS.asso);
   const missionId = await createMission(page, { title });
 
   await login(page, ACCOUNTS.pro);
   await page.goto(`/missions/${missionId}`);
-  await page.getByLabel("Motivation").fill("Je souhaite contribuer à cette mission de test avec mes compétences front-end.");
-  await page.getByLabel("Disponibilité").fill("3 h cette semaine");
-  await page.getByRole("checkbox", { name: /J’ai lu les livrables/ }).check();
-  await page.getByRole("button", { name: "Envoyer ma candidature" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Votre candidature" })).toContainText("En attente");
+  await page.getByLabel("Motivation").fill("I would like to contribute to this test mission with my front-end skills.");
+  await page.getByLabel("Availability").fill("3 h this week");
+  await page.getByRole("checkbox", { name: /I have read the expected deliverables/ }).check();
+  await page.getByRole("button", { name: "Send my application" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Your application" })).toContainText("Pending");
 
   await login(page, ACCOUNTS.asso);
-  await page.goto(`/espace/missions/${missionId}`);
-  await page.getByRole("button", { name: "Accepter" }).click();
-  await page.getByRole("button", { name: "Confirmer" }).click();
-  await expect(page).toHaveURL(/\/espace\/collaborations\//);
+  await page.goto(`/dashboard/missions/${missionId}`);
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/collaborations\//);
   const collabUrl = page.url();
 
   await login(page, ACCOUNTS.pro);
   await page.goto(collabUrl);
-  await page.getByLabel(/Lien du livrable/).fill("https://example.org/e2e-v1");
-  await page.getByRole("button", { name: "Déposer le livrable" }).click();
-  await expect(page.getByText("Livrable en attente de validation")).toBeVisible();
+  await page.getByLabel(/Deliverable link/).fill("https://example.org/e2e-v1");
+  await page.getByRole("button", { name: "Submit deliverable" }).click();
+  await expect(page.getByText("Deliverable awaiting approval")).toBeVisible();
 
   await login(page, ACCOUNTS.asso);
   await page.goto(collabUrl);
-  await page.getByLabel("Correction demandée").fill("Merci d’ajouter une notice d’utilisation.");
-  await page.getByRole("button", { name: "Demander une correction" }).click();
-  await expect(page.getByText(/En attente d’un dépôt de livrable/)).toBeVisible();
+  await page.getByLabel("Requested revision").fill("Please add a user guide.");
+  await page.getByRole("button", { name: "Request a revision" }).click();
+  await expect(page.getByText(/to submit a deliverable/)).toBeVisible();
 
   await login(page, ACCOUNTS.pro);
   await page.goto(collabUrl);
-  await page.getByLabel(/Lien du livrable \(version 2\)/).fill("https://example.org/e2e-v2");
-  await page.getByRole("button", { name: "Déposer le livrable" }).click();
-  await expect(page.getByText("Livrable en attente de validation")).toBeVisible();
+  await page.getByLabel(/Deliverable link \(version 2\)/).fill("https://example.org/e2e-v2");
+  await page.getByRole("button", { name: "Submit deliverable" }).click();
+  await expect(page.getByText("Deliverable awaiting approval")).toBeVisible();
 
   await login(page, ACCOUNTS.asso);
   await page.goto(collabUrl);
-  await page.getByRole("button", { name: "Valider la réalisation" }).click();
-  await page.getByRole("button", { name: "Confirmer" }).click();
-  await expect(page.getByText(/Réalisation validée le/)).toBeVisible();
+  await page.getByRole("button", { name: "Approve the work" }).click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText(/Work approved on/)).toBeVisible();
   // Recommendation draft must be completed before approval.
-  await page.getByRole("button", { name: "Approuver et publier" }).click();
-  await expect(page.getByText(/Remplacez le passage/)).toBeVisible();
+  await page.getByRole("button", { name: "Approve and publish" }).click();
+  await expect(page.getByText(/placeholder before approving/)).toBeVisible();
 
   await page.goto("/missions");
   await login(page, ACCOUNTS.pro);
@@ -57,43 +57,43 @@ test("A — don de compétences : publication → candidature → acceptation �
   await expect(page.getByRole("heading", { name: title })).toHaveCount(1);
 });
 
-test("C — financement : partiel puis total → mission financée → candidature ouverte ; dépassement refusé", async ({ page }) => {
-  const title = `[E2E] Collecte ${stamp()}`;
+test("C — funding: partial then full → funded mission → applications open; overshoot rejected", async ({ page }) => {
+  const title = `[E2E] Fundraiser ${stamp()}`;
   await login(page, ACCOUNTS.asso);
   const missionId = await createMission(page, { title, paid: { budget: "100" } });
 
   await login(page, ACCOUNTS.pro);
   await page.goto(`/missions/${missionId}`);
-  await expect(page.getByText(/Candidatures verrouillées/)).toBeVisible();
+  await expect(page.getByText(/Applications are locked/)).toBeVisible();
 
   await login(page, ACCOUNTS.company);
   await page.goto(`/missions/${missionId}`);
-  await expect(page.getByText("Financement simulé — mode démonstration").first()).toBeVisible();
-  await page.getByLabel(/Montant affecté/).fill("150");
-  await page.getByRole("button", { name: "Simuler le financement" }).click();
-  await expect(page.getByText(/dépasse le reste à financer/)).toBeVisible();
-  await page.getByLabel(/Montant affecté/).fill("40");
-  await page.getByRole("button", { name: "Simuler le financement" }).click();
-  await expect(page.getByText(/la jauge a été mise à jour/)).toBeVisible();
+  await expect(page.getByText("Simulated funding — demo mode").first()).toBeVisible();
+  await page.getByLabel(/Amount allocated/).fill("150");
+  await page.getByRole("button", { name: "Simulate funding" }).click();
+  await expect(page.getByText(/exceeds the remaining amount/)).toBeVisible();
+  await page.getByLabel(/Amount allocated/).fill("40");
+  await page.getByRole("button", { name: "Simulate funding" }).click();
+  await expect(page.getByText(/progress bar has been updated/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Reste à financer : 60 €", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Compléter/ }).click();
-  await page.getByRole("button", { name: "Simuler le financement" }).click();
-  await expect(page.getByText(/financée à 100 %/).first()).toBeVisible();
+  await expect(page.getByText("Left to fund: €60", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /^Complete \(/ }).click();
+  await page.getByRole("button", { name: "Simulate funding" }).click();
+  await expect(page.getByText(/100% funded/).first()).toBeVisible();
 
   await login(page, ACCOUNTS.pro2);
   await page.goto(`/missions/${missionId}`);
-  await expect(page.getByText("Mission financée").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Envoyer ma candidature" })).toBeVisible();
+  await expect(page.getByText("Funded mission").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send my application" })).toBeVisible();
 });
 
-test("C bis — idempotence : la même clé rejouée ne compte pas deux fois", async ({ page }) => {
+test("C bis — idempotency: replaying the same key does not count twice", async ({ page }) => {
   await login(page, ACCOUNTS.asso);
   const missionId = await createMission(page, { title: `[E2E] Idempotence ${stamp()}`, paid: { budget: "100" } });
   await login(page, ACCOUNTS.company);
   await page.goto(`/missions/${missionId}`);
   const key = await page.locator('input[name="idempotencyKey"]').inputValue();
-  await page.getByLabel(/Montant affecté/).fill("10");
+  await page.getByLabel(/Amount allocated/).fill("10");
   // Double submit with the same key (simulates a double click / network retry).
   await page.evaluate((k) => {
     const form = document.querySelector('input[name="idempotencyKey"]')!.closest("form")!;
@@ -101,36 +101,36 @@ test("C bis — idempotence : la même clé rejouée ne compte pas deux fois", a
     form.requestSubmit();
     form.requestSubmit();
   }, key);
-  await expect(page.getByText(/Financement simulé confirmé|déjà enregistré/).first()).toBeVisible();
+  await expect(page.getByText(/Simulated funding confirmed|already recorded/).first()).toBeVisible();
   await page.waitForTimeout(1500);
   await page.reload();
-  await expect(page.getByText("Reste à financer : 90 €", { exact: true })).toBeVisible();
+  await expect(page.getByText("Left to fund: €90", { exact: true })).toBeVisible();
 });
 
-test("E — sécurité : une autre association ne peut pas gérer la mission ; un tiers ne voit pas la collaboration", async ({ page }) => {
+test("E — security: another non-profit cannot manage the mission; a third party cannot see the collaboration", async ({ page }) => {
   await login(page, ACCOUNTS.asso);
-  const missionId = await createMission(page, { title: `[E2E] Sécurité ${stamp()}` });
+  const missionId = await createMission(page, { title: `[E2E] Security ${stamp()}` });
   await login(page, "asso1@demo.skilldonation.test");
-  const r = await page.goto(`/espace/missions/${missionId}`);
+  const r = await page.goto(`/dashboard/missions/${missionId}`);
   expect(r?.status()).toBe(404);
-  const collabs = await page.request.get("/espace/collaborations/00000000-0000-0000-0000-000000000000");
+  const collabs = await page.request.get("/dashboard/collaborations/00000000-0000-0000-0000-000000000000");
   expect(collabs.status()).toBe(404);
   await login(page, ACCOUNTS.company);
-  const r2 = await page.goto("/espace/missions/nouvelle");
-  await expect(page).toHaveURL(/erreur=acces/);
+  const r2 = await page.goto("/dashboard/missions/new");
+  await expect(page).toHaveURL(/error=access/);
   expect(r2?.status()).toBe(200);
 });
 
-test("F — persistance : la mission créée survit à l’actualisation et à une reconnexion", async ({ page }) => {
-  const title = `[E2E] Persistance ${stamp()}`;
+test("F — persistence: the created mission survives a reload and a new sign-in", async ({ page }) => {
+  const title = `[E2E] Persistence ${stamp()}`;
   await login(page, ACCOUNTS.asso);
   await createMission(page, { title });
   await page.reload();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.goto("/");
-  await page.getByRole("button", { name: "Déconnexion" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, ACCOUNTS.asso);
-  await page.goto("/espace/missions");
+  await page.goto("/dashboard/missions");
   await expect(page.getByRole("link", { name: title })).toBeVisible();
   await page.goto(`/missions?q=${encodeURIComponent(title)}`);
   await expect(page.getByRole("link", { name: title })).toBeVisible();

@@ -13,9 +13,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 export const metadata: Metadata = { title: "Talents" };
 
 const POINTS = [
-  "Portfolios d’impact vérifiés par les associations bénéficiaires",
-  "Compétences, niveau, disponibilité et causes",
-  "Recommandations approuvées (profils Premium)",
+  "Impact portfolios verified by the beneficiary non-profits",
+  "Skills, level, availability and causes",
+  "Approved recommendations (Premium profiles)",
 ];
 
 /** The talent directory is a paid company feature (Connect / Impact). */
@@ -23,23 +23,23 @@ export default async function TalentsPage() {
   const me = await getCurrentUser();
   if (!me) {
     return (
-      <Gate index="Talents" title="Des talents engagés, à l’expérience vérifiée" reason="signup"
-        intro="Chaque mission validée par une association enrichit le portfolio du professionnel. L’annuaire des talents est proposé aux entreprises abonnées."
-        points={POINTS} image="/images/talents.jpg" imageAlt="Groupe de jeunes professionnels réunis autour d’un ordinateur" next="/talents" />
+      <Gate index="Talents" title="Committed talent with verified experience" reason="signup"
+        intro="Every mission approved by a non-profit adds to the professional's portfolio. The talent directory is offered to subscribed companies."
+        points={POINTS} image="/images/talents.jpg" imageAlt="A group of young professionals gathered around a computer" next="/talents" />
     );
   }
   const plan = me.role === "company" ? await currentPlan(db, me) : null;
   if (!plan || !companySeesRecommendations(plan.id)) {
     return (
-      <Gate index="Talents" title="L’annuaire des talents" reason={me.role === "company" ? "plan" : "role"}
+      <Gate index="Talents" title="The talent directory" reason={me.role === "company" ? "plan" : "role"}
         intro={
           me.role === "company"
-            ? "Votre plan Discover permet de financer des missions. L’annuaire des talents et leurs recommandations sont inclus dans les plans Connect et Impact (simulation, aucun prélèvement)."
-            : "L’annuaire est réservé aux entreprises abonnées. Les associations consultent le profil de chaque candidat directement depuis leurs candidatures."
+            ? "Your Discover plan lets you fund missions. The talent directory and recommendations are included in the Connect and Impact plans (simulation, no charge)."
+            : "The directory is reserved for subscribed companies. Non-profits can view each applicant's profile directly from their applications."
         }
-        points={POINTS} image="/images/talents.jpg" imageAlt="Groupe de jeunes professionnels réunis autour d’un ordinateur" next="/talents">
+        points={POINTS} image="/images/talents.jpg" imageAlt="A group of young professionals gathered around a computer" next="/talents">
         {me.role === "professional" ? (
-          <p className="text-sm">Votre propre profil public : <Link href={`/talents/${me.id}`} className="link">voir mon portfolio</Link>.</p>
+          <p className="text-sm">Your own public profile: <Link href={`/talents/${me.id}`} className="link">view my portfolio</Link>.</p>
         ) : null}
       </Gate>
     );
@@ -47,13 +47,13 @@ export default async function TalentsPage() {
   const talents = await listTalents();
   return (
     <div className="container-x py-10">
-      <PageHeader index={`Annuaire · plan ${plan.name}`} title="Talents">
-        Profils publics de professionnels. Les missions affichées sont des réalisations validées par les associations.
+      <PageHeader index={`Directory · ${plan.name} plan`} title="Talents">
+        Public profiles of professionals. The missions shown are work approved by non-profits.
       </PageHeader>
       {talents.length ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{talents.map((t) => <TalentCard key={t.id} t={t} />)}</div>
       ) : (
-        <div className="mt-8"><EmptyState title="Aucun profil public pour le moment." /></div>
+        <div className="mt-8"><EmptyState title="No public profiles yet." /></div>
       )}
     </div>
   );

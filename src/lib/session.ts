@@ -20,13 +20,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireUser(): Promise<CurrentUser> {
   const u = await getCurrentUser();
-  if (!u) redirect("/connexion");
+  if (!u) redirect("/sign-in");
   return u;
 }
 
 export async function requireRole<R extends Role>(...roles: R[]): Promise<CurrentUser & { role: R }> {
   const u = await requireUser();
-  if (!roles.includes(u.role as R)) redirect("/espace?erreur=acces");
+  if (!roles.includes(u.role as R)) redirect("/dashboard?error=access");
   return u as CurrentUser & { role: R };
 }
 

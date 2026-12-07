@@ -15,31 +15,31 @@ export function OfferForm({ categories }: { categories: CategorySlug[] }) {
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <FormAlert state={state} />
-      <p className="notice">Prix fixé à <strong>0 €</strong> : toutes les prestations offertes sont gratuites.</p>
-      <Field name="title" label="Titre" maxLength={100} required errors={e.title} />
-      <Field as="textarea" name="description" label="Description" hint="50 à 5000 caractères." required errors={e.description} />
-      <Field as="textarea" name="deliverables" label="Livrables explicites" required errors={e.deliverables} />
+      <p className="notice">Price fixed at <strong>€0</strong>: all donated services are free.</p>
+      <Field name="title" label="Title" maxLength={100} required errors={e.title} />
+      <Field as="textarea" name="description" label="Description" hint="50 to 5000 characters." required errors={e.description} />
+      <Field as="textarea" name="deliverables" label="Explicit deliverables" required errors={e.deliverables} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field as="textarea" name="exclusions" label="Exclusions (hors périmètre)" errors={e.exclusions} />
-        <Field as="textarea" name="prerequisites" label="Prérequis côté association" errors={e.prerequisites} />
+        <Field as="textarea" name="exclusions" label="Exclusions (out of scope)" errors={e.exclusions} />
+        <Field as="textarea" name="prerequisites" label="Prerequisites for the non-profit" errors={e.prerequisites} />
       </div>
-      <Field as="select" name="category" label="Catégorie" value={category} onChange={(ev) => setCategory(ev.currentTarget.value as CategorySlug)} hint="Limitée aux catégories de votre profil." required errors={e.category}>
-        <option value="">Choisir…</option>
+      <Field as="select" name="category" label="Category" value={category} onChange={(ev) => setCategory(ev.currentTarget.value as CategorySlug)} hint="Limited to your profile categories." required errors={e.category}>
+        <option value="">Choose…</option>
         {categories.map((c) => <option key={c} value={c}>{CATEGORIES[c]}</option>)}
       </Field>
-      {category ? <ChoiceGroup key={category} legend="Compétences" name="skills" options={opts(SKILLS[category])} errors={e.skills} /> : null}
-      <ChoiceGroup legend="Causes privilégiées" name="causes" options={opts(CAUSES)} errors={e.causes} />
+      {category ? <ChoiceGroup key={category} legend="Skills" name="skills" options={opts(SKILLS[category])} errors={e.skills} /> : null}
+      <ChoiceGroup legend="Preferred causes" name="causes" options={opts(CAUSES)} errors={e.causes} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="estimatedHours" label="Charge (heures)" type="number" min={1} max={200} required errors={e.estimatedHours} />
-        <Field name="deliveryDays" label="Délai de livraison (jours)" type="number" min={1} max={120} required errors={e.deliveryDays} />
-        <Field name="capacity" label="Créneaux simultanés" type="number" min={1} max={20} defaultValue={1} required errors={e.capacity} />
-        <Field as="select" name="locationMode" label="Modalité" defaultValue="remote" required errors={e.locationMode}>
+        <Field name="estimatedHours" label="Workload (hours)" type="number" min={1} max={200} required errors={e.estimatedHours} />
+        <Field name="deliveryDays" label="Delivery time (days)" type="number" min={1} max={120} required errors={e.deliveryDays} />
+        <Field name="capacity" label="Concurrent slots" type="number" min={1} max={20} defaultValue={1} required errors={e.capacity} />
+        <Field as="select" name="locationMode" label="Work mode" defaultValue="remote" required errors={e.locationMode}>
           {opts(LOCATION_MODES).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Field>
       </div>
       <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-        <SubmitButton name="intent" value="publish" pendingLabel="Publication…">Publier</SubmitButton>
-        <SubmitButton name="intent" value="draft" className="btn btn-outline" pendingLabel="Enregistrement…">Brouillon</SubmitButton>
+        <SubmitButton name="intent" value="publish" pendingLabel="Publishing…">Publish</SubmitButton>
+        <SubmitButton name="intent" value="draft" className="btn btn-outline" pendingLabel="Saving…">Save as draft</SubmitButton>
       </div>
     </form>
   );
@@ -52,10 +52,10 @@ export function RequestDecisionForm({ requestId }: { requestId: string }) {
     <form action={action} className="flex flex-col gap-3" noValidate>
       <FormAlert state={state} />
       <input type="hidden" name="requestId" value={requestId} />
-      <Field as="textarea" name="response" label="Message (facultatif)" rows={3} errors={state.fieldErrors?.response} />
+      <Field as="textarea" name="response" label="Message (optional)" rows={3} errors={state.fieldErrors?.response} />
       <div className="flex flex-wrap gap-3">
-        <SubmitButton name="decision" value="accept" pendingLabel="Acceptation…">Accepter et démarrer</SubmitButton>
-        <SubmitButton name="decision" value="decline" className="btn btn-danger" pendingLabel="…">Décliner</SubmitButton>
+        <SubmitButton name="decision" value="accept" pendingLabel="Accepting…">Accept and start</SubmitButton>
+        <SubmitButton name="decision" value="decline" className="btn btn-danger" pendingLabel="…">Decline</SubmitButton>
       </div>
     </form>
   );

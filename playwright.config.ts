@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against a local server (`npm run dev` or `npm start`) connected to the demo database.
+// Runs against a local server (`npm run dev` or `npm start`) connected to a seeded demo database.
+// Requires E2E_DEMO_PASSWORD (or SEED_DEMO_PASSWORD) — see docs/DEMO.md.
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,

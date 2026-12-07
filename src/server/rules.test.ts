@@ -67,7 +67,7 @@ test("plans cannot be taken by another role", () => {
 });
 test("REV-01: recommendation draft is factual and requires completion", () => {
   const d = recommendationDraft({ professionalName: "A", associationName: "B", title: "T", skills: ["X"], revisions: 1 });
-  assert.match(d, /après 1 demande de correction/);
-  assert.match(d, /\[À compléter/);
-  assert.doesNotMatch(d, /excellent|remarquable/i);
+  assert.match(d, /after 1 revision request/);
+  assert.match(d, /\[To be completed/);
+  assert.doesNotMatch(d, /excellent|outstanding/i);
 });

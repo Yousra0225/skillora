@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Skillora — direction artistique « Registre », mode clair
- * Éditorial, géométrique, légèrement brutaliste : papier blanc cassé, encre noire,
- * accent rouge. Angles quasi droits (4 px), filets fins, pas d'ombres décoratives.
+ * Skillora — "Register" art direction, light mode
+ * Editorial, geometric, slightly brutalist: off-white paper, black ink,
+ * red accent. Near-square corners (4 px), thin rules, no decorative shadows.
  *
- * Contrastes mesurés (WCAG 2.x) :
+ * Measured contrast (WCAG 2.x):
  *   text #0A0A0A / bg 19:1 · text-2 #57534E / bg 7.3:1
- *   accent (texte rouge) #B91C1C / bg 6.2:1 · blanc sur primary #DC2626 4.8:1 (boutons)
+ *   accent (red text) #B91C1C / bg 6.2:1 · white on primary #DC2626 4.8:1 (buttons)
  *   success #15803D 4.8:1 · warning #B45309 4.8:1 · info #1D4ED8 6.4:1
- *   bordure de champ #8A8A8A / surface 3.4:1
+ *   field border #8A8A8A / surface 3.4:1
  */
 :root {
   color-scheme: light;
@@ -87,7 +87,7 @@ p {
   color: #fff;
 }
 
-/* Apparition au défilement : uniquement si JS est actif (sinon tout reste visible). */
+/* Reveal on scroll: only when JS is active (otherwise everything stays visible). */
 html.js [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
@@ -101,7 +101,7 @@ html.js [data-reveal].is-visible {
   transform: none;
 }
 
-/* Zoom très lent sur les photos de fond (« Ken Burns »). */
+/* Very slow zoom on background photos ("Ken Burns"). */
 @keyframes kenburns {
   from {
     transform: scale(1.02);
@@ -171,7 +171,7 @@ html.js [data-reveal].is-visible {
     }
   }
 
-  /* Index éditorial : petit label mono en capitales, souvent numéroté. */
+  /* Editorial index: small uppercase mono label, often numbered. */
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -187,7 +187,7 @@ html.js [data-reveal].is-visible {
     font-weight: 650;
   }
 
-  /* Panneau : surface plate, filet fin, angle quasi droit. */
+  /* Panel: flat surface, thin rule, near-square corner. */
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -199,7 +199,7 @@ html.js [data-reveal].is-visible {
     border-radius: 4px;
   }
 
-  /* Carte catalogue : filet rouge à gauche au survol/focus (pas d'ombre). */
+  /* Catalogue card: red left rule on hover/focus (no shadow). */
   .card {
     position: relative;
     background: var(--surface);
@@ -225,7 +225,7 @@ html.js [data-reveal].is-visible {
     background: var(--primary);
   }
 
-  /* Statut : texte + marqueur + bordure, jamais la couleur seule. */
+  /* Status: text + marker + border, never colour alone. */
   .status {
     display: inline-flex;
     align-items: center;
@@ -331,7 +331,7 @@ html.js [data-reveal].is-visible {
     text-decoration-thickness: 2px;
   }
 
-  /* Formulaires */
+  /* Forms */
   .field {
     display: flex;
     flex-direction: column;
@@ -384,7 +384,7 @@ html.js [data-reveal].is-visible {
     content: "✕ ";
   }
 
-  /* Cases et radios en grille (« chips » carrées) */
+  /* Checkboxes and radios as a grid (square "chips") */
   .choice {
     display: inline-flex;
     align-items: center;
@@ -412,7 +412,7 @@ html.js [data-reveal].is-visible {
     height: 1rem;
   }
 
-  /* Jauge de financement : barre plate, segmentée en dixièmes. */
+  /* Funding gauge: flat bar, split into tenths. */
   .gauge {
     position: relative;
     height: 8px;
@@ -454,7 +454,7 @@ html.js [data-reveal].is-visible {
     }
   }
 
-  /* Tableau : défilement local sur mobile, jamais de scroll global. */
+  /* Table: local scrolling on mobile, never page-wide scroll. */
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);

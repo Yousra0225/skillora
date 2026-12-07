@@ -48,11 +48,11 @@ export function MobileNav({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-        <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
+        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
       </button>
       {open ? (
         <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto border-t border-line bg-bg">
-          <nav aria-label="Navigation mobile" className="container-x py-4">
+          <nav aria-label="Mobile navigation" className="container-x py-4">
             <ul className="flex flex-col">
               {links.map((l) => (
                 <li key={l.href}>
@@ -68,25 +68,25 @@ export function MobileNav({
                   <p className="text-sm text-fg-2">
                     {user.name} · {user.role}
                   </p>
-                  <Link href="/espace" className="btn btn-primary">
-                    Mon espace
+                  <Link href="/dashboard" className="btn btn-primary">
+                    My dashboard
                   </Link>
-                  <Link href="/espace/notifications" className="btn btn-outline">
+                  <Link href="/dashboard/notifications" className="btn btn-outline">
                     Notifications{user.unread ? ` (${user.unread})` : ""}
                   </Link>
                   <form action={signOut}>
                     <button type="submit" className="btn btn-ghost w-full">
-                      Déconnexion
+                      Sign out
                     </button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Link href="/inscription" className="btn btn-primary">
-                    Rejoindre
+                  <Link href="/sign-up" className="btn btn-primary">
+                    Join
                   </Link>
-                  <Link href="/connexion" className="btn btn-outline">
-                    Connexion
+                  <Link href="/sign-in" className="btn btn-outline">
+                    Sign in
                   </Link>
                 </>
               )}

@@ -15,15 +15,15 @@ export function FundingGauge({ funded, budget, compact = false }: { funded: numb
       <div
         className="gauge mt-2"
         role="progressbar"
-        aria-label="Progression du financement"
+        aria-label="Funding progress"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-valuetext={`${eur(funded)} collectés sur ${eur(budget)}, reste ${eur(remaining)}`}
+        aria-valuetext={`${eur(funded)} raised of ${eur(budget)}, ${eur(remaining)} remaining`}
       >
         <span style={{ width: `${pct}%` }} />
       </div>
-      {!compact && remaining > 0 ? <p className="num mt-1.5 text-sm text-fg-2">Reste à financer : {eur(remaining)}</p> : null}
+      {!compact && remaining > 0 ? <p className="num mt-1.5 text-sm text-fg-2">Left to fund: {eur(remaining)}</p> : null}
     </div>
   );
 }
